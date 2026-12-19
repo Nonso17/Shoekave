@@ -1,80 +1,167 @@
-import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import React, { useState, useEffect, useRef } from "react";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import ShoeLogo from "./ShoeLogo";
 
 function Navbar({
-  cart,
+  cart = [],
   user,
   brands = ["All"],
   filterBrand,
   setFilterBrand,
+  searchQuery = "",
+  setSearchQuery,
   handleLogout,
 }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
 
   const navigate = useNavigate();
+  const location = useLocation();
+  const searchInputRef = useRef(null);
+
+  const totalCartItems = cart.reduce(
+    (sum, item) => sum + Number(item.quantity || 1),
+    0
+  );
+
+  // Close menus on route change
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+    setIsDropdownOpen(false);
+  }, [location.pathname]);
+
+  // Focus search input when opened
+  useEffect(() => {
+    if (isSearchOpen) {
+      setTimeout(() => searchInputRef.current?.focus(), 60);
+    }
+  }, [isSearchOpen]);
+
+  // Close on Escape key
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setIsMobileMenuOpen(false);
+        setIsDropdownOpen(false);
+        setIsSearchOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  // Lock body scroll when mobile menu is open
+  useEffect(() => {
+    if (isMobileMenuOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isMobileMenuOpen]);
 
   const handleBrandSelect = (brand) => {
     setFilterBrand(brand);
-
     navigate("/");
-
     setIsDropdownOpen(false);
     setIsMobileMenuOpen(false);
 
     setTimeout(() => {
-      document
-        .getElementById("collection")
-        ?.scrollIntoView({
-          behavior: "smooth",
-        });
+      document.getElementById("collection")?.scrollIntoView({
+        behavior: "smooth",
+      });
     }, 100);
   };
 
   const handleHomeClick = () => {
     setFilterBrand("All");
+    if (setSearchQuery) setSearchQuery("");
     navigate("/");
     setIsDropdownOpen(false);
     setIsMobileMenuOpen(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const handleSearchChange = (e) => {
+    const val = e.target.value;
+    if (setSearchQuery) setSearchQuery(val);
+    if (location.pathname !== "/") {
+      navigate("/");
+    }
+  };
+
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    if (location.pathname !== "/") {
+      navigate("/");
+    }
+    setTimeout(() => {
+      document.getElementById("collection")?.scrollIntoView({
+        behavior: "smooth",
+      });
+    }, 80);
+  };
+
+  const toggleSearch = () => {
+    setIsSearchOpen((prev) => !prev);
+    setIsMobileMenuOpen(false);
+  };
+
   return (
     <header className="navbar">
-      <div className="container">
+      <div className="container navbar-inner">
         <div
           className="navbar-logo"
-          onClick={() => navigate("/")}
-          style={{ cursor: "pointer", display: "flex", alignItems: "center", gap: "0.6rem" }}
+          onClick={handleHomeClick}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => e.key === "Enter" && handleHomeClick()}
         >
-          <ShoeLogo size={32} />
-          <span>Shoe<span>Kave</span></span>
+          <ShoeLogo size={28} />
+          <span>
+            Shoe<span>Kave</span>
+          </span>
         </div>
 
         {/* Desktop Categories */}
-        <div className="navbar-center desktop-only">
+        <nav className="navbar-center desktop-only" aria-label="Main navigation">
           <Link
             to="/"
-            className="nav-link"
-            onClick={() => setFilterBrand("All")}
+            className={`nav-link ${location.pathname === "/" && filterBrand === "All" ? "active" : ""}`}
+            onClick={() => {
+              setFilterBrand("All");
+              if (setSearchQuery) setSearchQuery("");
+            }}
           >
             Home
           </Link>
+
           <div
             className="dropdown-container"
             onMouseEnter={() => setIsDropdownOpen(true)}
             onMouseLeave={() => setIsDropdownOpen(false)}
           >
-            <button className="nav-link dropdown-btn">
-              Brands
+            <button
+              type="button"
+              className={`nav-link dropdown-btn ${filterBrand !== "All" ? "active" : ""}`}
+              onClick={() => setIsDropdownOpen((prev) => !prev)}
+              aria-expanded={isDropdownOpen}
+            >
+              {filterBrand !== "All" ? filterBrand : "Brands"}
               <svg
-                width="16"
-                height="16"
+                width="15"
+                height="15"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="2"
+                style={{
+                  transform: isDropdownOpen ? "rotate(180deg)" : "rotate(0deg)",
+                  transition: "transform 0.2s ease",
+                }}
               >
                 <path d="M6 9l6 6 6-6"></path>
               </svg>
@@ -84,6 +171,7 @@ function Navbar({
               <div className="dropdown-menu">
                 {brands.map((brand) => (
                   <button
+                    type="button"
                     key={brand}
                     className={`dropdown-item ${
                       filterBrand === brand ? "active" : ""
@@ -96,36 +184,58 @@ function Navbar({
               </div>
             )}
           </div>
-        </div>
+        </nav>
 
         {/* Desktop Actions */}
         <div className="navbar-actions desktop-only">
+          <button
+            type="button"
+            className={`icon-action-btn ${isSearchOpen ? "active" : ""}`}
+            onClick={toggleSearch}
+            aria-label="Search products"
+            title="Search"
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </button>
+
           {user ? (
             <>
               {user.is_staff && (
                 <Link
                   to="/admin"
-                  className="btn btn-accent"
-                  style={{
-                    padding: "0.35rem 0.85rem",
-                    fontSize: "0.8rem",
-                    textDecoration: "none",
-                  }}
+                  className="btn btn-accent nav-admin-btn"
                 >
-                  🛡️ Admin Panel
+                  Admin
                 </Link>
               )}
 
-              <span
-                className="user-name"
-                style={{ cursor: "pointer" }}
+              <button
+                type="button"
+                className="user-name-btn"
                 onClick={() => navigate("/profile")}
+                title="View Profile"
               >
-                Hello, {user.first_name || "User"}
-              </span>
+                <span className="user-avatar-dot">
+                  {(user.first_name || user.email || "U")[0].toUpperCase()}
+                </span>
+                <span>{user.first_name || "Profile"}</span>
+              </button>
 
               <button
-                className="btn btn-outline"
+                type="button"
+                className="btn btn-outline nav-auth-btn"
                 onClick={() => {
                   handleLogout();
                   navigate("/login");
@@ -135,64 +245,120 @@ function Navbar({
               </button>
             </>
           ) : (
-            <Link
-              to="/login"
-              className="btn btn-outline"
-              style={{
-                padding: "0.4rem 1rem",
-                fontSize: "0.8rem",
-                textDecoration: "none",
-              }}
-            >
+            <Link to="/login" className="btn btn-outline nav-auth-btn">
               Log In
             </Link>
           )}
 
-          <button className="cart-btn" onClick={() => navigate("/cart")}>
+          <button
+            type="button"
+            className="cart-btn"
+            onClick={() => navigate("/cart")}
+            aria-label={`Cart (${totalCartItems} items)`}
+          >
             <svg
-              width="24"
-              height="24"
+              width="22"
+              height="22"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
               strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
             >
               <circle cx="9" cy="21" r="1"></circle>
               <circle cx="20" cy="21" r="1"></circle>
               <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
             </svg>
 
-            {cart.length > 0 && (
-              <span className="cart-badge">{cart.length}</span>
+            {totalCartItems > 0 && (
+              <span className="cart-badge">{totalCartItems}</span>
             )}
           </button>
         </div>
 
-        {/* Mobile Toggle */}
-        <div className="mobile-toggle mobile-only">
+        {/* Mobile Quick Actions: Search + Cart + Menu */}
+        <div className="mobile-actions-bar mobile-only">
           <button
+            type="button"
+            className={`icon-action-btn ${isSearchOpen ? "active" : ""}`}
+            onClick={toggleSearch}
+            aria-label="Search products"
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            className="cart-btn mobile-cart-btn"
+            onClick={() => {
+              setIsMobileMenuOpen(false);
+              navigate("/cart");
+            }}
+            aria-label={`Cart (${totalCartItems} items)`}
+          >
+            <svg
+              width="21"
+              height="21"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <circle cx="9" cy="21" r="1"></circle>
+              <circle cx="20" cy="21" r="1"></circle>
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+            </svg>
+            {totalCartItems > 0 && (
+              <span className="cart-badge">{totalCartItems}</span>
+            )}
+          </button>
+
+          <button
+            type="button"
             className="hamburger-btn"
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            onClick={() => {
+              setIsMobileMenuOpen((prev) => !prev);
+              setIsSearchOpen(false);
+            }}
+            aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={isMobileMenuOpen}
           >
             {isMobileMenuOpen ? (
               <svg
-                width="24"
-                height="24"
+                width="22"
+                height="22"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="2"
+                strokeLinecap="round"
               >
                 <path d="M18 6L6 18M6 6l12 12"></path>
               </svg>
             ) : (
               <svg
-                width="24"
-                height="24"
+                width="22"
+                height="22"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="2"
+                strokeLinecap="round"
               >
                 <path d="M3 12h18M3 6h18M3 18h18"></path>
               </svg>
@@ -201,82 +367,115 @@ function Navbar({
         </div>
       </div>
 
-      {/* Mobile Menu */}
-      {isMobileMenuOpen && (
-        <div className="mobile-menu animate-fade-in">
-          <div className="mobile-actions">
-            <button
-              className="mobile-menu-link"
-              onClick={handleHomeClick}
+      {/* Expandable Search Bar */}
+      <div className={`navbar-search-drawer ${isSearchOpen ? "open" : ""}`}>
+        <div className="container">
+          <form className="navbar-search-form" onSubmit={handleSearchSubmit}>
+            <svg
+              className="search-input-icon"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
             >
-              Home
-            </button>
-
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              ref={searchInputRef}
+              type="text"
+              className="navbar-search-input"
+              placeholder="Search sneakers, brands, or categories..."
+              value={searchQuery}
+              onChange={handleSearchChange}
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                className="search-clear-btn"
+                onClick={() => setSearchQuery && setSearchQuery("")}
+                aria-label="Clear search"
+              >
+                &times;
+              </button>
+            )}
             <button
-              className="mobile-menu-link"
+              type="button"
+              className="search-close-btn"
+              onClick={() => setIsSearchOpen(false)}
+            >
+              Done
+            </button>
+          </form>
+        </div>
+      </div>
+
+      {/* Mobile Menu Backdrop */}
+      <div
+        className={`mobile-menu-backdrop ${isMobileMenuOpen ? "open" : ""}`}
+        onClick={() => setIsMobileMenuOpen(false)}
+        aria-hidden="true"
+      />
+
+      {/* Mobile Menu Drawer */}
+      <div className={`mobile-menu ${isMobileMenuOpen ? "open" : ""}`}>
+        <div className="mobile-menu-section">
+          <button
+            type="button"
+            className={`mobile-menu-link ${location.pathname === "/" && filterBrand === "All" ? "active" : ""}`}
+            onClick={handleHomeClick}
+          >
+            Home
+          </button>
+
+          <button
+            type="button"
+            className={`mobile-menu-link ${location.pathname === "/cart" ? "active" : ""}`}
+            onClick={() => {
+              navigate("/cart");
+              setIsMobileMenuOpen(false);
+            }}
+          >
+            Cart ({totalCartItems})
+          </button>
+
+          {user && (
+            <button
+              type="button"
+              className={`mobile-menu-link ${location.pathname === "/profile" ? "active" : ""}`}
               onClick={() => {
-                navigate("/cart");
+                navigate("/profile");
                 setIsMobileMenuOpen(false);
               }}
             >
-              Cart ({cart.length})
+              My Profile
             </button>
+          )}
 
-            {user && (
-              <button
-                className="mobile-menu-link"
-                onClick={() => {
-                  navigate("/profile");
-                  setIsMobileMenuOpen(false);
-                }}
-              >
-                👤 My Profile
-              </button>
-            )}
+          {user?.is_staff && (
+            <button
+              type="button"
+              className="mobile-menu-link mobile-admin-link"
+              onClick={() => {
+                navigate("/admin");
+                setIsMobileMenuOpen(false);
+              }}
+            >
+              Admin Dashboard
+            </button>
+          )}
+        </div>
 
-            {user?.is_staff && (
-              <button
-                className="mobile-menu-link"
-                style={{ color: "var(--accent-color)", fontWeight: "bold" }}
-                onClick={() => {
-                  navigate("/admin");
-                  setIsMobileMenuOpen(false);
-                }}
-              >
-                🛡️ Admin Dashboard
-              </button>
-            )}
-
-            {user ? (
-              <button
-                className="mobile-menu-link"
-                onClick={() => {
-                  handleLogout();
-                  setIsMobileMenuOpen(false);
-                }}
-              >
-                Logout ({user.email})
-              </button>
-            ) : (
-              <button
-                className="mobile-menu-link"
-                onClick={() => {
-                  navigate("/login");
-                  setIsMobileMenuOpen(false);
-                }}
-              >
-                Log In / Sign Up
-              </button>
-            )}
-          </div>
-
-          <div className="mobile-categories">
-            <h3>Brands</h3>
-
+        <div className="mobile-categories">
+          <h3>Shop by Brand</h3>
+          <div className="mobile-brand-pills">
             {brands.map((brand) => (
               <button
+                type="button"
                 key={brand}
-                className={`mobile-menu-link ${
+                className={`mobile-brand-pill ${
                   filterBrand === brand ? "active" : ""
                 }`}
                 onClick={() => handleBrandSelect(brand)}
@@ -286,7 +485,34 @@ function Navbar({
             ))}
           </div>
         </div>
-      )}
+
+        <div className="mobile-menu-footer">
+          {user ? (
+            <button
+              type="button"
+              className="btn btn-outline mobile-auth-btn"
+              onClick={() => {
+                handleLogout();
+                setIsMobileMenuOpen(false);
+                navigate("/login");
+              }}
+            >
+              Logout ({user.first_name || user.email})
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="btn btn-accent mobile-auth-btn"
+              onClick={() => {
+                navigate("/login");
+                setIsMobileMenuOpen(false);
+              }}
+            >
+              Log In / Sign Up
+            </button>
+          )}
+        </div>
+      </div>
     </header>
   );
 }

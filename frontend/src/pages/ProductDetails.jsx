@@ -2,22 +2,27 @@ import React, { useState, useEffect } from "react";
 import { toast } from "react-toastify";
 import { useParams, useNavigate } from "react-router-dom";
 import api, { MEDIA_URL } from "../api/api";
-import {
-  ProductDetailsSkeleton,
-} from "../components/LoadingStates";
+import { ProductDetailsSkeleton } from "../components/LoadingStates";
+
+function getImageUrl(imagePath) {
+  if (!imagePath) return "/placeholder.png";
+  return imagePath.startsWith("http") ? imagePath : `${MEDIA_URL}${imagePath}`;
+}
 
 function ProductDetails({ addToCart }) {
   const { id } = useParams();
-
   const navigate = useNavigate();
 
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [selectedSize, setSelectedSize] = useState(null);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
 
   useEffect(() => {
     const fetchProduct = async () => {
       setLoading(true);
+      setSelectedSize(null);
+      setActiveImageIndex(0);
 
       try {
         const response = await api.get(`products/${id}/`);
@@ -58,6 +63,7 @@ function ProductDetails({ addToCart }) {
         </p>
 
         <button
+          type="button"
           className="btn btn-accent"
           style={{ marginTop: "1rem" }}
           onClick={() => navigate("/")}
@@ -67,6 +73,12 @@ function ProductDetails({ addToCart }) {
       </div>
     );
   }
+
+  const images = product.images?.length ? product.images : [];
+  const mainImageSrc = getImageUrl(images[activeImageIndex]?.image);
+  const selectedSizeObj = product.sizes?.find(
+    (s) => s.size === selectedSize
+  );
 
   const handleAddToCart = () => {
     if (!selectedSize) {
@@ -85,63 +97,159 @@ function ProductDetails({ addToCart }) {
   return (
     <div className="product-details animate-fade-in">
       <div className="container">
+        <button
+          type="button"
+          className="details-back-btn"
+          onClick={() => navigate(-1)}
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M19 12H5M12 19l-7-7 7-7" />
+          </svg>
+          Back to Collection
+        </button>
+
         <div className="details-grid">
-          <div className="details-image">
-            <img
-              src={
-                product.images?.[0]?.image
-                  ? product.images[0].image.startsWith("http")
-                    ? product.images[0].image
-                    : `${MEDIA_URL}${product.images[0].image}`
-                  : "/placeholder.png"
-              }
-              alt={product.name}
-            />
+          {/* Product Image Gallery */}
+          <div className="details-gallery">
+            <div className="details-image">
+              <img src={mainImageSrc} alt={product.name} />
+              {images.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    className="gallery-nav-btn prev"
+                    aria-label="Previous image"
+                    onClick={() =>
+                      setActiveImageIndex((prev) =>
+                        prev === 0 ? images.length - 1 : prev - 1
+                      )
+                    }
+                  >
+                    &#8249;
+                  </button>
+                  <button
+                    type="button"
+                    className="gallery-nav-btn next"
+                    aria-label="Next image"
+                    onClick={() =>
+                      setActiveImageIndex((prev) =>
+                        prev === images.length - 1 ? 0 : prev + 1
+                      )
+                    }
+                  >
+                    &#8250;
+                  </button>
+                </>
+              )}
+            </div>
+
+            {images.length > 1 && (
+              <div className="details-thumbnails" role="list">
+                {images.map((img, idx) => (
+                  <button
+                    type="button"
+                    key={img.id || idx}
+                    className={`details-thumb-btn ${
+                      idx === activeImageIndex ? "active" : ""
+                    }`}
+                    onClick={() => setActiveImageIndex(idx)}
+                    aria-label={`View image ${idx + 1}`}
+                  >
+                    <img
+                      src={getImageUrl(img.image)}
+                      alt={`${product.name} view ${idx + 1}`}
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
+          {/* Product Information & Actions */}
           <div className="details-info">
-            <p className="product-brand">
-              {product.brand}
-            </p>
+            <div className="details-eyebrow">
+              <span className="product-brand">{product.brand}</span>
+              {product.category && (
+                <span className="details-category-sep">&bull; {product.category}</span>
+              )}
+            </div>
 
-            <h1>{product.name}</h1>
+            <h1 className="details-title">{product.name}</h1>
 
-            <p className="product-price">
-              ₦ {Number(product.price).toLocaleString()}
-            </p>
+            <div className="details-price-row">
+              <p className="details-price">
+                ₦ {Number(product.price).toLocaleString()}
+              </p>
+              <span
+                className={`details-stock-pill ${
+                  product.available ? "available" : "unavailable"
+                }`}
+              >
+                {product.available ? "In Stock" : "Out of Stock"}
+              </span>
+            </div>
 
-            <p>{product.description}</p>
+            <div className="details-size-section">
+              <div className="details-size-header">
+                <h3>Select Size (EU)</h3>
+                {selectedSizeObj ? (
+                  <span className="size-stock-hint">
+                    {selectedSizeObj.stock <= 3
+                      ? `Only ${selectedSizeObj.stock} left`
+                      : `${selectedSizeObj.stock} in stock`}
+                  </span>
+                ) : (
+                  <span className="size-stock-hint muted">
+                    Choose your size
+                  </span>
+                )}
+              </div>
 
-            <h3>Select Size</h3>
-
-            <div className="sizes">
-              {product.sizes.map((item) => (
-                <button
-                  key={item.size}
-                  disabled={item.stock === 0}
-                  className={
-                    selectedSize === item.size
-                      ? "size active"
-                      : "size"
-                  }
-                  onClick={() =>
-                    setSelectedSize(item.size)
-                  }
-                >
-                  {item.size}
-                </button>
-              ))}
+              <div className="sizes">
+                {product.sizes.map((item) => (
+                  <button
+                    type="button"
+                    key={item.size}
+                    disabled={item.stock === 0}
+                    className={
+                      selectedSize === item.size ? "size active" : "size"
+                    }
+                    onClick={() => setSelectedSize(item.size)}
+                  >
+                    {item.size}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <button
-              className="btn btn-primary"
+              type="button"
+              className="btn btn-accent details-add-btn"
               disabled={!product.available}
               onClick={handleAddToCart}
             >
-              {product.available
-                ? "Add to Cart"
-                : "Out of Stock"}
+              {!product.available
+                ? "Out of Stock"
+                : selectedSize
+                ? `Add to Cart — Size ${selectedSize}`
+                : "Add to Cart"}
             </button>
+
+            {product.description && (
+              <div className="details-description">
+                <h4>Product Details</h4>
+                <p>{product.description}</p>
+              </div>
+            )}
           </div>
         </div>
       </div>

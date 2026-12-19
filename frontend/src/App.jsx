@@ -52,6 +52,7 @@ function App() {
 }, [cart]);
 
   const [filterBrand, setFilterBrand] = useState("All");
+  const [searchQuery, setSearchQuery] = useState("");
 
 useEffect(() => {
   setCurrentPage(1);
@@ -213,6 +214,8 @@ const clearCart = () => {
       brands={brands}
       filterBrand={filterBrand}
       setFilterBrand={setFilterBrand}
+      searchQuery={searchQuery}
+      setSearchQuery={setSearchQuery}
       handleLogout={logout}
       />
 
@@ -238,7 +241,11 @@ const clearCart = () => {
               <Home
   products={products}
   loading={loading}
+  brands={brands}
   filterBrand={filterBrand}
+  setFilterBrand={setFilterBrand}
+  searchQuery={searchQuery}
+  setSearchQuery={setSearchQuery}
   currentPage={currentPage}
   setCurrentPage={setCurrentPage}
   totalPages={totalPages}
