@@ -5,10 +5,15 @@ from .models import (
     ProductImage,
     ProductSize,
     Brand,
-    Category,
     Order,
     OrderItem,
 )
+
+NON_SIZED_BRANDS = {"beanies", "socks"}
+
+
+def is_non_sized_brand(brand_name):
+    return (brand_name or "").strip().lower() in NON_SIZED_BRANDS
 
 
 # ============================================================
@@ -71,12 +76,8 @@ class ProductSerializer(serializers.ModelSerializer):
         allow_blank=True
     )
 
-    category = serializers.CharField(
-        required=False,
-        allow_blank=True
-    )
-
     available = serializers.SerializerMethodField()
+    requires_size = serializers.SerializerMethodField()
 
     class Meta:
         model = Product
@@ -86,25 +87,30 @@ class ProductSerializer(serializers.ModelSerializer):
             "name",
             "description",
             "brand",
-            "category",
             "price",
             "stock",
             "images",
             "sizes",
             "available",
+            "requires_size",
             "created_at",
             "updated_at",
         ]
 
+    def get_requires_size(self, obj):
+        brand_name = obj.brand.name if obj.brand else ""
+        return not is_non_sized_brand(brand_name)
+
     def get_available(self, obj):
         """
         Determine product availability using the already
-        prefetched sizes when available.
-
-        This avoids an additional database query for every
-        product and avoids 500 errors when obj.sizes is evaluated.
+        prefetched sizes when available, or general stock
+        for non-sized products.
         """
-        sizes = obj.sizes.all()
+        brand_name = obj.brand.name if obj.brand else ""
+        if is_non_sized_brand(brand_name):
+            return (obj.stock or 0) > 0
+        sizes = list(obj.sizes.all())
         if sizes:
             return any(size.stock > 0 for size in sizes)
         return (obj.stock or 0) > 0
@@ -112,24 +118,18 @@ class ProductSerializer(serializers.ModelSerializer):
     def to_representation(self, instance):
         rep = super().to_representation(instance)
 
-        rep["brand"] = (
-            instance.brand.name
-            if instance.brand
-            else ""
-        )
+        brand_name = instance.brand.name if instance.brand else ""
+        rep["brand"] = brand_name
 
-        rep["category"] = (
-            instance.category.name
-            if instance.category
-            else ""
-        )
-
-        # Calculate total stock from individual sizes
-        sizes = instance.sizes.all()
-        if sizes:
-            rep["stock"] = sum(size.stock for size in sizes)
-        else:
+        if is_non_sized_brand(brand_name):
             rep["stock"] = instance.stock or 0
+            rep["sizes"] = []
+        else:
+            sizes = list(instance.sizes.all())
+            if sizes:
+                rep["stock"] = sum(size.stock for size in sizes)
+            else:
+                rep["stock"] = instance.stock or 0
 
         return rep
 
@@ -148,28 +148,20 @@ class ProductSerializer(serializers.ModelSerializer):
             or "General"
         )
 
-        category_name = (
-            validated_data.pop(
-                "category",
-                "Shoes"
-            ).strip()
-            or "Shoes"
-        )
-
         # Get or create brand
         brand_obj, _ = Brand.objects.get_or_create(
             name=brand_name
         )
 
-        # Get or create category
-        category_obj, _ = Category.objects.get_or_create(
-            name=category_name
-        )
-
         validated_data["brand"] = brand_obj
-        validated_data["category"] = category_obj
 
-        # Create product
+        if is_non_sized_brand(brand_name):
+            # Non-sized products (Beanies, Socks) use general stock only
+            general_stock = validated_data.get("stock", 0) or 0
+            validated_data["stock"] = max(0, int(general_stock))
+            return Product.objects.create(**validated_data)
+
+        # Create sized shoe product
         product = Product.objects.create(
             **validated_data
         )
@@ -220,11 +212,6 @@ class ProductSerializer(serializers.ModelSerializer):
             None
         )
 
-        category_name = validated_data.pop(
-            "category",
-            None
-        )
-
         # Update brand
         if brand_name is not None:
 
@@ -239,20 +226,6 @@ class ProductSerializer(serializers.ModelSerializer):
 
             instance.brand = brand_obj
 
-        # Update category
-        if category_name is not None:
-
-            category_name = (
-                category_name.strip()
-                or "Shoes"
-            )
-
-            category_obj, _ = Category.objects.get_or_create(
-                name=category_name
-            )
-
-            instance.category = category_obj
-
         # Update normal product fields
         for attr, value in validated_data.items():
             setattr(
@@ -261,33 +234,31 @@ class ProductSerializer(serializers.ModelSerializer):
                 value
             )
 
-        # Update sizes
-        if sizes_data is not None:
+        effective_brand = instance.brand.name if instance.brand else ""
 
+        if is_non_sized_brand(effective_brand):
+            # Remove any stale size records if switched from a shoe brand
+            if instance.sizes.exists():
+                instance.sizes.all().delete()
+            if "stock" in validated_data:
+                instance.stock = max(0, int(validated_data["stock"] or 0))
+        elif sizes_data is not None:
             total_stock = 0
+            sizes_dict = {
+                item.get("size"): item.get("stock", 0)
+                for item in sizes_data
+                if item.get("size") in range(40, 47)
+            }
 
-            for size_item in sizes_data:
-
-                size_val = size_item.get(
-                    "size"
-                )
-
-                stock_qty = size_item.get(
-                    "stock",
-                    0
-                )
-
-                if size_val in range(40, 47):
-
+            for size_val in range(40, 47):
+                if size_val in sizes_dict or not instance.sizes.filter(size=size_val).exists():
+                    stock_qty = sizes_dict.get(size_val, 0)
                     ProductSize.objects.update_or_create(
                         product=instance,
                         size=size_val,
-                        defaults={
-                            "stock": stock_qty
-                        }
+                        defaults={"stock": stock_qty},
                     )
 
-            # Recalculate total stock
             for ps in instance.sizes.all():
                 total_stock += ps.stock
 
@@ -390,6 +361,39 @@ class OrderSerializer(
             if name
             else obj.user.email
         )
+
+    def validate(self, attrs):
+        items = attrs.get("items", [])
+        if not items:
+            raise serializers.ValidationError({"items": "Order must contain at least one item."})
+
+        for item in items:
+            product = item.get("product")
+            size = item.get("size")
+            quantity = item.get("quantity", 1)
+            brand_name = product.brand.name if product and product.brand else ""
+
+            if is_non_sized_brand(brand_name):
+                if (product.stock or 0) < quantity:
+                    raise serializers.ValidationError(
+                        {"items": f"Insufficient stock for {product.name}."}
+                    )
+            else:
+                if size is None:
+                    raise serializers.ValidationError(
+                        {"items": f"Size is required for {product.name}."}
+                    )
+                try:
+                    ps = ProductSize.objects.get(product=product, size=size)
+                except ProductSize.DoesNotExist:
+                    raise serializers.ValidationError(
+                        {"items": f"Selected size {size} is unavailable for {product.name}."}
+                    )
+                if ps.stock < quantity:
+                    raise serializers.ValidationError(
+                        {"items": f"Insufficient stock for {product.name} (Size {size})."}
+                    )
+        return attrs
 
     def create(self, validated_data):
 

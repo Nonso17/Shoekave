@@ -23,7 +23,6 @@ from .models import (
     ProductImage,
     ProductSize,
     Brand,
-    Category,
     Order,
 )
 from .serializers import (
@@ -48,7 +47,7 @@ class ProductListView(ListAPIView):
     def get_queryset(self):
         queryset = (
             Product.objects
-            .select_related("brand", "category")
+            .select_related("brand")
             .prefetch_related("images", "sizes")
             .order_by("-id")
         )
@@ -67,7 +66,7 @@ class ProductDetailView(APIView):
         try:
             product = (
                 Product.objects
-                .select_related("brand", "category")
+                .select_related("brand")
                 .prefetch_related("images", "sizes")
                 .get(pk=pk)
             )
@@ -157,23 +156,33 @@ def process_order_payment_success(order_id, user=None, payment_method="Kora"):
 
                 # Deduct stock for each item in the order
                 for item in order.items.select_related("product").all():
-                    try:
-                        product_size = ProductSize.objects.select_for_update().get(
-                            product=item.product,
-                            size=item.size
+                    if item.size is None:
+                        product_obj = Product.objects.select_for_update().get(
+                            pk=item.product_id
                         )
-                        if product_size.stock >= item.quantity:
-                            product_size.stock -= item.quantity
+                        if product_obj.stock >= item.quantity:
+                            product_obj.stock -= item.quantity
                         else:
-                            product_size.stock = 0
-                        product_size.save()
+                            product_obj.stock = 0
+                        product_obj.save()
+                    else:
+                        try:
+                            product_size = ProductSize.objects.select_for_update().get(
+                                product=item.product,
+                                size=item.size
+                            )
+                            if product_size.stock >= item.quantity:
+                                product_size.stock -= item.quantity
+                            else:
+                                product_size.stock = 0
+                            product_size.save()
 
-                        # Recalculate total stock for the product
-                        total_stock = sum(ps.stock for ps in item.product.sizes.all())
-                        item.product.stock = total_stock
-                        item.product.save()
-                    except ProductSize.DoesNotExist:
-                        pass
+                            # Recalculate total stock for the product
+                            total_stock = sum(ps.stock for ps in item.product.sizes.all())
+                            item.product.stock = total_stock
+                            item.product.save()
+                        except ProductSize.DoesNotExist:
+                            pass
 
                 # Dispatch Order Confirmation Email via Brevo now that payment is confirmed
                 try:
@@ -567,10 +576,7 @@ class AdminProductListView(APIView):
     def get(self, request):
         products = (
             Product.objects
-            .select_related(
-                "brand",
-                "category"
-            )
+            .select_related("brand")
             .prefetch_related(
                 "sizes",
                 "images"
@@ -628,10 +634,7 @@ class AdminProductListView(APIView):
             # Reload product with related objects
             fresh_product = (
                 Product.objects
-                .select_related(
-                    "brand",
-                    "category"
-                )
+                .select_related("brand")
                 .prefetch_related(
                     "sizes",
                     "images"
@@ -665,10 +668,7 @@ class AdminProductDetailView(APIView):
         try:
             return (
                 Product.objects
-                .select_related(
-                    "brand",
-                    "category"
-                )
+                .select_related("brand")
                 .prefetch_related(
                     "sizes",
                     "images"
@@ -743,10 +743,7 @@ class AdminProductDetailView(APIView):
             # Reload with related objects
             fresh_product = (
                 Product.objects
-                .select_related(
-                    "brand",
-                    "category"
-                )
+                .select_related("brand")
                 .prefetch_related(
                     "sizes",
                     "images"
@@ -796,16 +793,8 @@ class BrandCategoryListView(APIView):
             )
         )
 
-        categories = list(
-            Category.objects.values_list(
-                "name",
-                flat=True
-            )
-        )
-
         return Response({
             "brands": brands,
-            "categories": categories
         })
 
 

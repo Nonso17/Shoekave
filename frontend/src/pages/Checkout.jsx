@@ -65,7 +65,7 @@ function Checkout({ cart = [], cartTotal = 0, clearCart }) {
         payment_method: "Card",
         items: cart.map((item) => ({
           product: item.id,
-          size: item.selectedSize,
+          size: item.selectedSize ?? null,
           quantity: item.quantity,
           price: item.price,
         })),
@@ -316,7 +316,9 @@ function Checkout({ cart = [], cartTotal = 0, clearCart }) {
                     <div className="checkout-item-info">
                       <p className="checkout-item-name">{item.name}</p>
                       <div className="checkout-item-meta">
-                        <span className="checkout-meta-tag">Size: {item.selectedSize}</span>
+                        {item.selectedSize != null && (
+                          <span className="checkout-meta-tag">Size: {item.selectedSize}</span>
+                        )}
                         <span className="checkout-meta-tag">Qty: {item.quantity}</span>
                       </div>
                     </div>

@@ -58,7 +58,6 @@ export function ProductCardSkeleton() {
       <div className="product-info">
         <div className="skeleton skeleton-text skeleton-brand"></div>
         <div className="skeleton skeleton-text skeleton-title"></div>
-        <div className="skeleton skeleton-text skeleton-category"></div>
         <div className="skeleton skeleton-text skeleton-price"></div>
         <div className="skeleton skeleton-badge"></div>
         <div className="skeleton skeleton-btn"></div>

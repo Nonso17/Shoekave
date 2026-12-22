@@ -76,20 +76,38 @@ function ProductDetails({ addToCart }) {
 
   const images = product.images?.length ? product.images : [];
   const mainImageSrc = getImageUrl(images[activeImageIndex]?.image);
-  const selectedSizeObj = product.sizes?.find(
-    (s) => s.size === selectedSize
-  );
+  const requiresSize =
+    product.requires_size !== false &&
+    !["beanies", "socks"].includes((product.brand || "").trim().toLowerCase());
+  const selectedSizeObj = requiresSize
+    ? product.sizes?.find((s) => s.size === selectedSize)
+    : null;
+  const generalStock = Number(product.stock || 0);
 
   const handleAddToCart = () => {
-    if (!selectedSize) {
-      toast.warn("Please select a size");
-      return;
+    if (requiresSize) {
+      if (!selectedSize) {
+        toast.warn("Please select a size");
+        return;
+      }
+      if (selectedSizeObj && selectedSizeObj.stock <= 0) {
+        toast.warn("Selected size is out of stock");
+        return;
+      }
+      addToCart({
+        ...product,
+        selectedSize,
+      });
+    } else {
+      if (generalStock <= 0) {
+        toast.warn("This product is currently out of stock");
+        return;
+      }
+      addToCart({
+        ...product,
+        selectedSize: null,
+      });
     }
-
-    addToCart({
-      ...product,
-      selectedSize,
-    });
 
     navigate("/cart");
   };
@@ -178,9 +196,6 @@ function ProductDetails({ addToCart }) {
           <div className="details-info">
             <div className="details-eyebrow">
               <span className="product-brand">{product.brand}</span>
-              {product.category && (
-                <span className="details-category-sep">&bull; {product.category}</span>
-              )}
             </div>
 
             <h1 className="details-title">{product.name}</h1>
@@ -198,38 +213,57 @@ function ProductDetails({ addToCart }) {
               </span>
             </div>
 
-            <div className="details-size-section">
-              <div className="details-size-header">
-                <h3>Select Size (EU)</h3>
-                {selectedSizeObj ? (
-                  <span className="size-stock-hint">
-                    {selectedSizeObj.stock <= 3
-                      ? `Only ${selectedSizeObj.stock} left`
-                      : `${selectedSizeObj.stock} in stock`}
-                  </span>
-                ) : (
-                  <span className="size-stock-hint muted">
-                    Choose your size
-                  </span>
-                )}
-              </div>
+            {requiresSize ? (
+              <div className="details-size-section">
+                <div className="details-size-header">
+                  <h3>Select Size (EU)</h3>
+                  {selectedSizeObj ? (
+                    <span className="size-stock-hint">
+                      {selectedSizeObj.stock <= 3
+                        ? `Only ${selectedSizeObj.stock} left`
+                        : `${selectedSizeObj.stock} in stock`}
+                    </span>
+                  ) : (
+                    <span className="size-stock-hint muted">
+                      Choose your size
+                    </span>
+                  )}
+                </div>
 
-              <div className="sizes">
-                {product.sizes.map((item) => (
-                  <button
-                    type="button"
-                    key={item.size}
-                    disabled={item.stock === 0}
-                    className={
-                      selectedSize === item.size ? "size active" : "size"
-                    }
-                    onClick={() => setSelectedSize(item.size)}
-                  >
-                    {item.size}
-                  </button>
-                ))}
+                <div className="sizes">
+                  {(product.sizes || []).map((item) => (
+                    <button
+                      type="button"
+                      key={item.size}
+                      disabled={item.stock === 0}
+                      className={
+                        selectedSize === item.size ? "size active" : "size"
+                      }
+                      onClick={() => setSelectedSize(item.size)}
+                    >
+                      {item.size}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
+            ) : (
+              <div className="details-size-section">
+                <div className="details-size-header">
+                  <h3>Availability</h3>
+                  <span
+                    className={`size-stock-hint ${
+                      generalStock > 0 ? "" : "muted"
+                    }`}
+                  >
+                    {generalStock === 0
+                      ? "Out of stock"
+                      : generalStock <= 3
+                      ? `Only ${generalStock} left`
+                      : `${generalStock} in stock`}
+                  </span>
+                </div>
+              </div>
+            )}
 
             <button
               type="button"
@@ -239,7 +273,7 @@ function ProductDetails({ addToCart }) {
             >
               {!product.available
                 ? "Out of Stock"
-                : selectedSize
+                : requiresSize && selectedSize
                 ? `Add to Cart — Size ${selectedSize}`
                 : "Add to Cart"}
             </button>

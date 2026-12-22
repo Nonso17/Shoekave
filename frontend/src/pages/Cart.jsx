@@ -78,9 +78,11 @@ function Cart({
                       </p>
                     )}
 
-                    <p style={{ marginTop: "0.25rem", fontSize: "0.9rem" }}>
-                      Size: <strong>{item.selectedSize}</strong>
-                    </p>
+                    {item.selectedSize != null && (
+                      <p style={{ marginTop: "0.25rem", fontSize: "0.9rem" }}>
+                        Size: <strong>{item.selectedSize}</strong>
+                      </p>
+                    )}
 
                     <div className="quantity-control" onClick={(e) => e.stopPropagation()}>
                       <button

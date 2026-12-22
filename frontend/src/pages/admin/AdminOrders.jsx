@@ -268,7 +268,9 @@ function AdminOrders() {
                       <div className="order-item-details">
                         <div className="order-item-title">{item.product_name}</div>
                         <div className="order-item-meta">
-                          <span>Size: <strong>EU {item.size}</strong></span>
+                          {item.size != null && (
+                            <span>Size: <strong>EU {item.size}</strong></span>
+                          )}
                           <span>Quantity: <strong>{item.quantity}</strong></span>
                         </div>
                       </div>

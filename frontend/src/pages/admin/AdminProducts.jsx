@@ -19,11 +19,16 @@ function AdminProducts() {
 
   const [stockModalProduct, setStockModalProduct] = useState(null);
   const [stockModalSizes, setStockModalSizes] = useState({ 40: 0, 41: 0, 42: 0, 43: 0, 44: 0, 45: 0, 46: 0 });
+  const [stockModalGeneral, setStockModalGeneral] = useState(0);
   const [savingStock, setSavingStock] = useState(false);
 
   const [productToDelete, setProductToDelete] = useState(null);
 
-  const [metaOptions, setMetaOptions] = useState({ brands: [], categories: [] });
+  const [metaOptions, setMetaOptions] = useState({ brands: [] });
+
+  const isNonSizedProduct = (product) =>
+    product?.requires_size === false ||
+    ["beanies", "socks"].includes((product?.brand || "").trim().toLowerCase());
 
   useEffect(() => {
     fetchProducts();
@@ -78,9 +83,17 @@ function AdminProducts() {
     formData.append("name", productData.name);
     formData.append("price", productData.price);
     formData.append("brand", productData.brand);
-    formData.append("category", productData.category);
     formData.append("description", productData.description);
-    formData.append("sizes", JSON.stringify(productData.sizes));
+
+    const nonSized = ["beanies", "socks"].includes(
+      (productData.brand || "").trim().toLowerCase()
+    );
+    if (nonSized) {
+      formData.append("stock", String(parseInt(productData.stock, 10) || 0));
+      formData.append("sizes", JSON.stringify([]));
+    } else {
+      formData.append("sizes", JSON.stringify(productData.sizes));
+    }
 
     if (productData.imageFiles && productData.imageFiles.length > 0) {
       productData.imageFiles.forEach((file) => {
@@ -117,6 +130,11 @@ function AdminProducts() {
   // Quick Stock Editor Modal Logic
   const handleOpenStockEditor = (product) => {
     setStockModalProduct(product);
+    if (isNonSizedProduct(product)) {
+      setStockModalGeneral(product.stock || 0);
+      setStockModalSizes({ 40: 0, 41: 0, 42: 0, 43: 0, 44: 0, 45: 0, 46: 0 });
+      return;
+    }
     const initialSizes = { 40: 0, 41: 0, 42: 0, 43: 0, 44: 0, 45: 0, 46: 0 };
     if (product.sizes && Array.isArray(product.sizes)) {
       product.sizes.forEach((s) => {
@@ -132,23 +150,28 @@ function AdminProducts() {
     if (!stockModalProduct) return;
     setSavingStock(true);
     try {
-      const sizesArray = Object.keys(stockModalSizes).map((sz) => ({
-        size: parseInt(sz, 10),
-        stock: parseInt(stockModalSizes[sz], 10) || 0,
-      }));
+      const payload = isNonSizedProduct(stockModalProduct)
+        ? { stock: Math.max(0, parseInt(stockModalGeneral, 10) || 0), sizes: [] }
+        : {
+            sizes: Object.keys(stockModalSizes).map((sz) => ({
+              size: parseInt(sz, 10),
+              stock: parseInt(stockModalSizes[sz], 10) || 0,
+            })),
+          };
 
-      const res = await api.patch(`products/admin/products/${stockModalProduct.id}/`, {
-        sizes: sizesArray,
-      });
+      const res = await api.patch(
+        `products/admin/products/${stockModalProduct.id}/`,
+        payload
+      );
 
       setProducts((prev) =>
         prev.map((p) => (p.id === stockModalProduct.id ? res.data : p))
       );
-      toast.success(`Stock breakdown updated for ${stockModalProduct.name}!`);
+      toast.success(`Stock updated for ${stockModalProduct.name}!`);
       setStockModalProduct(null);
     } catch (err) {
       console.error("Failed to update stock:", err);
-      toast.error("Failed to update size stocks.");
+      toast.error("Failed to update stock.");
     } finally {
       setSavingStock(false);
     }
@@ -253,22 +276,30 @@ function AdminProducts() {
                   <h3 className="card-title">{product.name}</h3>
                   <div className="card-price">₦ {Number(product.price).toLocaleString()}</div>
 
-                  {/* Size pills representation */}
-                  <div className="size-pills-row">
-                    {[40, 41, 42, 43, 44, 45, 46].map((sz) => {
-                      const szObj = product.sizes?.find((s) => s.size === sz);
-                      const szStock = szObj ? szObj.stock : 0;
-                      return (
-                        <span
-                          key={sz}
-                          className={`size-pill ${szStock > 0 ? "available" : "empty"}`}
-                          title={`Size ${sz}: ${szStock} pairs`}
-                        >
-                          {sz}:{szStock}
-                        </span>
-                      );
-                    })}
-                  </div>
+                  {/* Size pills or non-sized stock note */}
+                  {isNonSizedProduct(product) ? (
+                    <div className="size-pills-row">
+                      <span className={`size-pill ${product.stock > 0 ? "available" : "empty"}`}>
+                        One Size • {product.stock || 0} units
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="size-pills-row">
+                      {[40, 41, 42, 43, 44, 45, 46].map((sz) => {
+                        const szObj = product.sizes?.find((s) => s.size === sz);
+                        const szStock = szObj ? szObj.stock : 0;
+                        return (
+                          <span
+                            key={sz}
+                            className={`size-pill ${szStock > 0 ? "available" : "empty"}`}
+                            title={`Size ${sz}: ${szStock} pairs`}
+                          >
+                            {sz}:{szStock}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
 
                 <div className="card-actions">
@@ -282,7 +313,7 @@ function AdminProducts() {
                     className="admin-btn action-stock"
                     onClick={() => handleOpenStockEditor(product)}
                   >
-                    👟 Stock (40-46)
+                    {isNonSizedProduct(product) ? "📦 Stock" : "👟 Stock (40-46)"}
                   </button>
                   <button
                     className="admin-btn action-delete"
@@ -303,10 +334,9 @@ function AdminProducts() {
               <tr>
                 <th>Product</th>
                 <th>Brand</th>
-                <th>Category</th>
                 <th>Price</th>
                 <th>Total Stock</th>
-                <th>Sizes Breakdown (40–46)</th>
+                <th>Sizes / Inventory</th>
                 <th>Actions</th>
               </tr>
             </thead>
@@ -331,25 +361,28 @@ function AdminProducts() {
                       </div>
                     </td>
                     <td>{product.brand || "—"}</td>
-                    <td>{product.category || "—"}</td>
                     <td>₦ {Number(product.price).toLocaleString()}</td>
                     <td>
                       <span className={`table-stock-tag ${product.stock > 0 ? "ok" : "low"}`}>
-                        {product.stock} pairs
+                        {product.stock} {isNonSizedProduct(product) ? "units" : "pairs"}
                       </span>
                     </td>
                     <td>
-                      <div className="table-sizes-summary">
-                        {[40, 41, 42, 43, 44, 45, 46].map((sz) => {
-                          const szObj = product.sizes?.find((s) => s.size === sz);
-                          const szStock = szObj ? szObj.stock : 0;
-                          return (
-                            <span key={sz} className={`table-size-badge ${szStock > 0 ? "has" : "zero"}`}>
-                              {sz}: {szStock}
-                            </span>
-                          );
-                        })}
-                      </div>
+                      {isNonSizedProduct(product) ? (
+                        <span className="table-size-badge has">No sizes required</span>
+                      ) : (
+                        <div className="table-sizes-summary">
+                          {[40, 41, 42, 43, 44, 45, 46].map((sz) => {
+                            const szObj = product.sizes?.find((s) => s.size === sz);
+                            const szStock = szObj ? szObj.stock : 0;
+                            return (
+                              <span key={sz} className={`table-size-badge ${szStock > 0 ? "has" : "zero"}`}>
+                                {sz}: {szStock}
+                              </span>
+                            );
+                          })}
+                        </div>
+                      )}
                     </td>
                     <td>
                       <div className="table-actions">
@@ -391,7 +424,6 @@ function AdminProducts() {
         onClose={() => setIsProductModalOpen(false)}
         onSave={handleSaveProduct}
         brandOptions={metaOptions.brands}
-        categoryOptions={metaOptions.categories}
       />
 
       {/* Standalone Stock Editor Modal for sizes 40-46 */}
@@ -409,7 +441,25 @@ function AdminProducts() {
               </button>
             </div>
 
-            <StockEditor sizeStocks={stockModalSizes} onChange={setStockModalSizes} />
+            {isNonSizedProduct(stockModalProduct) ? (
+              <div className="form-group" style={{ marginTop: "1rem" }}>
+                <label style={{ fontWeight: 600, fontSize: "0.9rem", marginBottom: "0.5rem", display: "block" }}>
+                  General Stock Quantity
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  className="admin-input"
+                  value={stockModalGeneral}
+                  onChange={(e) => setStockModalGeneral(e.target.value)}
+                />
+                <p style={{ fontSize: "0.8rem", color: "var(--text-secondary)", marginTop: "0.5rem" }}>
+                  Beanies and Socks do not use shoe sizes. Update total available units above.
+                </p>
+              </div>
+            ) : (
+              <StockEditor sizeStocks={stockModalSizes} onChange={setStockModalSizes} />
+            )}
 
             <div className="admin-modal-actions" style={{ marginTop: "20px" }}>
               <button

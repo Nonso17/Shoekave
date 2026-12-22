@@ -196,9 +196,8 @@ function Navbar({
                   <button
                     type="button"
                     key={brand}
-                    className={`dropdown-item ${
-                      filterBrand === brand ? "active" : ""
-                    }`}
+                    className={`dropdown-item ${filterBrand === brand ? "active" : ""
+                      }`}
                     onClick={() => handleBrandSelect(brand)}
                   >
                     {brand}
@@ -410,7 +409,7 @@ function Navbar({
               ref={searchInputRef}
               type="text"
               className="navbar-search-input"
-              placeholder="Search sneakers, brands, or categories..."
+              placeholder="Search sneakers, brands, or accessories..."
               value={searchQuery}
               onChange={handleSearchChange}
             />
@@ -498,9 +497,8 @@ function Navbar({
               <button
                 type="button"
                 key={brand}
-                className={`mobile-brand-pill ${
-                  filterBrand === brand ? "active" : ""
-                }`}
+                className={`mobile-brand-pill ${filterBrand === brand ? "active" : ""
+                  }`}
                 onClick={() => handleBrandSelect(brand)}
               >
                 {brand}

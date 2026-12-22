@@ -37,65 +37,62 @@ function App() {
   const [loading, setLoading] = useState(true);
 
   const [cart, setCart] = useState(() => {
-  const savedCart = localStorage.getItem("cart");
+    const savedCart = localStorage.getItem("cart");
 
-  return savedCart
-    ? JSON.parse(savedCart)
-    : [];
+    return savedCart
+      ? JSON.parse(savedCart)
+      : [];
   });
 
   useEffect(() => {
-  localStorage.setItem(
-    "cart",
-    JSON.stringify(cart)
-  );
-}, [cart]);
+    localStorage.setItem(
+      "cart",
+      JSON.stringify(cart)
+    );
+  }, [cart]);
 
   const [filterBrand, setFilterBrand] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
 
-useEffect(() => {
-  setCurrentPage(1);
-}, [filterBrand]);
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [filterBrand]);
 
   useEffect(() => {
-  const fetchProducts = async () => {
-    setLoading(true);
+    const fetchProducts = async () => {
+      setLoading(true);
 
-    try {
-      let url = `products/?page=${currentPage}`;
+      try {
+        let url = `products/?page=${currentPage}`;
 
-      if (filterBrand !== "All") {
-        url += `&brand=${encodeURIComponent(filterBrand)}`;
+        if (filterBrand !== "All") {
+          url += `&brand=${encodeURIComponent(filterBrand)}`;
+        }
+
+        const response = await api.get(url);
+
+        setProducts(response.data.results);
+        setCount(response.data.count);
+        setTotalPages(Math.ceil(response.data.count / 12));
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setLoading(false);
       }
+    };
 
-      const response = await api.get(url);
-
-      setProducts(response.data.results);
-      setCount(response.data.count);
-      setTotalPages(Math.ceil(response.data.count / 12));
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  fetchProducts();
-}, [currentPage, filterBrand]);
+    fetchProducts();
+  }, [currentPage, filterBrand]);
 
 
 
-  const [brands, setBrands] = useState(["All", "Beanies", "Socks"]);
+  const [brands, setBrands] = useState(["All"]);
 
   useEffect(() => {
     const fetchBrands = async () => {
       try {
         const response = await api.get("products/brands/");
-        setBrands([
-          "All",
-          ...Array.from(new Set([...(response.data || []), "Beanies", "Socks"])),
-        ]);
+        setBrands(["All", ...(response.data || [])]);
       } catch (error) {
         console.error("Error fetching brands:", error);
       }
@@ -107,42 +104,44 @@ useEffect(() => {
 
 
   const addToCart = (item) => {
+    const itemSize = item.selectedSize ?? null;
 
-  setCart((prev) => {
+    setCart((prev) => {
 
-    const existingItem = prev.find(
-      (cartItem) =>
-        cartItem.id === item.id &&
-        cartItem.selectedSize === item.selectedSize
-    );
+      const existingItem = prev.find(
+        (cartItem) =>
+          cartItem.id === item.id &&
+          (cartItem.selectedSize ?? null) === itemSize
+      );
 
 
-    if (existingItem) {
+      if (existingItem) {
 
-      return prev.map((cartItem) =>
-        cartItem.id === item.id &&
-        cartItem.selectedSize === item.selectedSize
-          ? {
+        return prev.map((cartItem) =>
+          cartItem.id === item.id &&
+            (cartItem.selectedSize ?? null) === itemSize
+            ? {
               ...cartItem,
               quantity: cartItem.quantity + 1,
             }
-          : cartItem
-      );
+            : cartItem
+        );
 
-    }
+      }
 
 
-    return [
-      ...prev,
-      {
-        ...item,
-        quantity: 1,
-      },
-    ];
+      return [
+        ...prev,
+        {
+          ...item,
+          selectedSize: itemSize,
+          quantity: 1,
+        },
+      ];
 
-  });
+    });
 
-};
+  };
 
 
 
@@ -160,9 +159,9 @@ useEffect(() => {
       prev.map((item, i) =>
         i === index
           ? {
-              ...item,
-              quantity: Number(item.quantity || 1) + 1,
-            }
+            ...item,
+            quantity: Number(item.quantity || 1) + 1,
+          }
           : item
       )
     );
@@ -173,28 +172,28 @@ useEffect(() => {
       prev.map((item, i) =>
         i === index && Number(item.quantity || 1) > 1
           ? {
-              ...item,
-              quantity: Number(item.quantity || 1) - 1,
-            }
+            ...item,
+            quantity: Number(item.quantity || 1) - 1,
+          }
           : item
       )
     );
   };
 
-const clearCart = () => {
-  setCart([]);
-  localStorage.removeItem("cart");
-};
+  const clearCart = () => {
+    setCart([]);
+    localStorage.removeItem("cart");
+  };
 
 
 
 
 
- const cartTotal = cart.reduce(
-  (total, item) =>
-    total + Number(item.price) * item.quantity,
-  0
-);
+  const cartTotal = cart.reduce(
+    (total, item) =>
+      total + Number(item.price) * item.quantity,
+    0
+  );
 
 
 
@@ -212,14 +211,14 @@ const clearCart = () => {
     <>
 
       <Navbar
-      cart={cart}
-      user={user}
-      brands={brands}
-      filterBrand={filterBrand}
-      setFilterBrand={setFilterBrand}
-      searchQuery={searchQuery}
-      setSearchQuery={setSearchQuery}
-      handleLogout={logout}
+        cart={cart}
+        user={user}
+        brands={brands}
+        filterBrand={filterBrand}
+        setFilterBrand={setFilterBrand}
+        searchQuery={searchQuery}
+        setSearchQuery={setSearchQuery}
+        handleLogout={logout}
       />
 
 
@@ -242,17 +241,17 @@ const clearCart = () => {
             element={
 
               <Home
-  products={products}
-  loading={loading}
-  brands={brands}
-  filterBrand={filterBrand}
-  setFilterBrand={setFilterBrand}
-  searchQuery={searchQuery}
-  setSearchQuery={setSearchQuery}
-  currentPage={currentPage}
-  setCurrentPage={setCurrentPage}
-  totalPages={totalPages}
-/>
+                products={products}
+                loading={loading}
+                brands={brands}
+                filterBrand={filterBrand}
+                setFilterBrand={setFilterBrand}
+                searchQuery={searchQuery}
+                setSearchQuery={setSearchQuery}
+                currentPage={currentPage}
+                setCurrentPage={setCurrentPage}
+                totalPages={totalPages}
+              />
 
             }
 
@@ -263,17 +262,17 @@ const clearCart = () => {
           <Route
             path="/cart"
             element={
-            <ProtectedRoute>
-              <Cart
-  cart={cart}
-  cartTotal={cartTotal}
-  removeFromCart={removeFromCart}
-  increaseQuantity={increaseQuantity}
-  decreaseQuantity={decreaseQuantity}
-/>
-            </ProtectedRoute>
-  }
-/>
+              <ProtectedRoute>
+                <Cart
+                  cart={cart}
+                  cartTotal={cartTotal}
+                  removeFromCart={removeFromCart}
+                  increaseQuantity={increaseQuantity}
+                  decreaseQuantity={decreaseQuantity}
+                />
+              </ProtectedRoute>
+            }
+          />
 
 
 
@@ -301,59 +300,59 @@ const clearCart = () => {
           />
 
           <Route
-  path="/product/:id"
-  element={
-    <ProductDetails
-      addToCart={addToCart}
-    />
-  }
-/>
+            path="/product/:id"
+            element={
+              <ProductDetails
+                addToCart={addToCart}
+              />
+            }
+          />
 
-<Route
-  path="/profile"
-  element={<Profile />}
-/>
+          <Route
+            path="/profile"
+            element={<Profile />}
+          />
 
-<Route
-  path="/checkout"
-  element={
-    <ProtectedRoute>
-      <Checkout
-        cart={cart}
-        cartTotal={cartTotal}
-        clearCart={clearCart}
-      />
-    </ProtectedRoute>
-  }
-/>
+          <Route
+            path="/checkout"
+            element={
+              <ProtectedRoute>
+                <Checkout
+                  cart={cart}
+                  cartTotal={cartTotal}
+                  clearCart={clearCart}
+                />
+              </ProtectedRoute>
+            }
+          />
 
-<Route
- path="/admin"
- element={
-   <ProtectedRoute adminOnly>
-     <AdminDashboard />
-   </ProtectedRoute>
- }
-/>
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute adminOnly>
+                <AdminDashboard />
+              </ProtectedRoute>
+            }
+          />
 
-<Route
-path="/admin/login"
-element={<AdminLogin />}
-/>
+          <Route
+            path="/admin/login"
+            element={<AdminLogin />}
+          />
 
-<Route
-path="/admin/forgot-password"
-element={<AdminForgotPassword />}
-/>
+          <Route
+            path="/admin/forgot-password"
+            element={<AdminForgotPassword />}
+          />
 
-<Route
- path="/payment/success"
- element={
-   <PaymentSuccess
-     clearCart={clearCart}
-   />
- }
-/>
+          <Route
+            path="/payment/success"
+            element={
+              <PaymentSuccess
+                clearCart={clearCart}
+              />
+            }
+          />
 
           <Route
 

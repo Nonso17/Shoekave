@@ -9,25 +9,12 @@ class Brand(models.Model):
         return self.name
 
 
-class Category(models.Model):
-    name = models.CharField(max_length=100, unique=True)
-
-    def __str__(self):
-        return self.name
-
-
 class Product(models.Model):
     name = models.CharField(max_length=255)
     description = models.TextField()
 
     brand = models.ForeignKey(
         Brand,
-        on_delete=models.CASCADE,
-        related_name="products"
-    )
-
-    category = models.ForeignKey(
-        Category,
         on_delete=models.CASCADE,
         related_name="products"
     )
@@ -162,7 +149,7 @@ class OrderItem(models.Model):
         on_delete=models.CASCADE
     )
 
-    size = models.IntegerField()
+    size = models.IntegerField(null=True, blank=True)
 
     quantity = models.PositiveIntegerField(
         default=1
@@ -175,4 +162,6 @@ class OrderItem(models.Model):
 
 
     def __str__(self):
-        return f"{self.product.name} - Size {self.size}"
+        if self.size is not None:
+            return f"{self.product.name} - Size {self.size}"
+        return self.product.name

@@ -377,7 +377,9 @@ function Profile() {
                           <div className="order-item-details">
                             <div className="order-item-title">{item.product_name}</div>
                             <div className="order-item-tags">
-                              <span className="order-item-tag">Size: EU {item.size}</span>
+                              {item.size != null && (
+                                <span className="order-item-tag">Size: EU {item.size}</span>
+                              )}
                               <span className="order-item-tag">Qty: {item.quantity}</span>
                             </div>
                           </div>

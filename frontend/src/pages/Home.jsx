@@ -28,14 +28,13 @@ function Home({
     ? products.filter((shoe) => {
         const name = (shoe.name || "").toLowerCase();
         const brand = (shoe.brand || "").toLowerCase();
-        const category = (shoe.category || "").toLowerCase();
-        return (
-          name.includes(normalizedQuery) ||
-          brand.includes(normalizedQuery) ||
-          category.includes(normalizedQuery)
-        );
+        return name.includes(normalizedQuery) || brand.includes(normalizedQuery);
       })
     : products;
+
+  const isNonSizedProduct = (item) =>
+    item.requires_size === false ||
+    ["beanies", "socks"].includes((item.brand || "").trim().toLowerCase());
 
   const scrollToCollection = () => {
     document.getElementById("collection")?.scrollIntoView({
@@ -46,8 +45,8 @@ function Home({
   const sectionHeading = normalizedQuery
     ? `Results for "${searchQuery.trim()}"`
     : filterBrand !== "All"
-    ? `${filterBrand} Collection`
-    : "New Arrivals";
+      ? `${filterBrand} Collection`
+      : "New Arrivals";
 
   return (
     <div className="animate-fade-in">
@@ -234,9 +233,8 @@ function Home({
                     key={brand}
                     role="tab"
                     aria-selected={filterBrand === brand}
-                    className={`brand-filter-pill ${
-                      filterBrand === brand ? "active" : ""
-                    }`}
+                    className={`brand-filter-pill ${filterBrand === brand ? "active" : ""
+                      }`}
                     onClick={() => setFilterBrand(brand)}
                   >
                     {brand}
@@ -278,9 +276,8 @@ function Home({
                       loading="lazy"
                     />
                     <span
-                      className={`product-stock-badge ${
-                        shoe.available ? "available" : "unavailable"
-                      }`}
+                      className={`product-stock-badge ${shoe.available ? "available" : "unavailable"
+                        }`}
                     >
                       {shoe.available ? "In Stock" : "Sold Out"}
                     </span>
@@ -289,9 +286,6 @@ function Home({
                   <div className="product-info">
                     <div className="product-meta-row">
                       <span className="product-brand">{shoe.brand}</span>
-                      {shoe.category && (
-                        <span className="product-category">{shoe.category}</span>
-                      )}
                     </div>
 
                     <h3 className="product-name">{shoe.name}</h3>
@@ -309,7 +303,11 @@ function Home({
                         navigate(`/product/${shoe.id}`);
                       }}
                     >
-                      {shoe.available ? "Select Size" : "Unavailable"}
+                      {!shoe.available
+                        ? "Unavailable"
+                        : isNonSizedProduct(shoe)
+                        ? "View Product"
+                        : "Select Size"}
                     </button>
                   </div>
                 </article>

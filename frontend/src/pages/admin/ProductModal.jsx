@@ -4,20 +4,24 @@ import { toast } from "react-toastify";
 import StockEditor from "./StockEditor";
 import { MEDIA_URL } from "../../api/api";
 
-function ProductModal({ product, isOpen, onClose, onSave, brandOptions = [], categoryOptions = [] }) {
+function ProductModal({ product, isOpen, onClose, onSave, brandOptions = [] }) {
   const [activeTab, setActiveTab] = useState("info"); // "info", "stock", "images"
-  
+
   const [formData, setFormData] = useState({
     name: "",
     price: "",
     brand: "",
-    category: "",
     description: "",
   });
 
+  const [generalStock, setGeneralStock] = useState(0);
   const [sizeStocks, setSizeStocks] = useState({
     40: 0, 41: 0, 42: 0, 43: 0, 44: 0, 45: 0, 46: 0
   });
+
+  const isNonSized = ["beanies", "socks"].includes(
+    (formData.brand || "").trim().toLowerCase()
+  );
 
   const [imageFiles, setImageFiles] = useState([]);
   const [imagePreviews, setImagePreviews] = useState([]);
@@ -31,9 +35,9 @@ function ProductModal({ product, isOpen, onClose, onSave, brandOptions = [], cat
         name: product.name || "",
         price: product.price || "",
         brand: product.brand || "",
-        category: product.category || "",
         description: product.description || "",
       });
+      setGeneralStock(product.stock || 0);
 
       const initialSizes = { 40: 0, 41: 0, 42: 0, 43: 0, 44: 0, 45: 0, 46: 0 };
       if (product.sizes && Array.isArray(product.sizes)) {
@@ -55,9 +59,9 @@ function ProductModal({ product, isOpen, onClose, onSave, brandOptions = [], cat
         name: "",
         price: "",
         brand: brandOptions[0] || "Nike",
-        category: categoryOptions[0] || "Sneakers",
         description: "",
       });
+      setGeneralStock(0);
       setSizeStocks({ 40: 0, 41: 0, 42: 0, 43: 0, 44: 0, 45: 0, 46: 0 });
       setExistingImages([]);
     }
@@ -113,15 +117,18 @@ function ProductModal({ product, isOpen, onClose, onSave, brandOptions = [], cat
 
     setLoading(true);
 
-    const sizesArray = Object.keys(sizeStocks).map((sz) => ({
-      size: parseInt(sz, 10),
-      stock: parseInt(sizeStocks[sz], 10) || 0,
-    }));
+    const sizesArray = isNonSized
+      ? []
+      : Object.keys(sizeStocks).map((sz) => ({
+          size: parseInt(sz, 10),
+          stock: parseInt(sizeStocks[sz], 10) || 0,
+        }));
 
     try {
       await onSave({
         id: product ? product.id : null,
         ...formData,
+        stock: isNonSized ? Math.max(0, parseInt(generalStock, 10) || 0) : 0,
         sizes: sizesArray,
         imageFiles,
       });
@@ -139,7 +146,7 @@ function ProductModal({ product, isOpen, onClose, onSave, brandOptions = [], cat
   return createPortal(
     <div className="admin-modal-overlay" onClick={onClose}>
       <div className="admin-modal-content" onClick={(e) => e.stopPropagation()} style={{ maxWidth: "720px", width: "100%", maxHeight: "90vh", display: "flex", flexDirection: "column", padding: 0, overflow: "hidden" }}>
-        
+
         {/* Header */}
         <div className="admin-modal-header" style={{ padding: "1.25rem 1.5rem", borderBottom: "1px solid var(--border-color)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <h2 style={{ margin: 0, fontSize: "1.25rem" }}>{product ? "Edit Product Details" : "Add New Shoe Listing"}</h2>
@@ -176,7 +183,7 @@ function ProductModal({ product, isOpen, onClose, onSave, brandOptions = [], cat
 
         {/* Form Body container */}
         <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", flexGrow: 1, overflow: "hidden", margin: 0 }}>
-          
+
           <div style={{ padding: "1.5rem", overflowY: "auto", flexGrow: 1, maxHeight: "calc(90vh - 180px)" }}>
             {errorMsg && <div className="admin-alert error" style={{ marginBottom: "1rem" }}>{errorMsg}</div>}
 
@@ -212,44 +219,25 @@ function ProductModal({ product, isOpen, onClose, onSave, brandOptions = [], cat
                   </div>
                 </div>
 
-                <div className="form-grid-2">
-                  <div className="form-group">
-                    <label style={{ fontWeight: 600, fontSize: "0.85rem", marginBottom: "0.5rem", display: "block" }}>Brand</label>
-                    <input
-                      type="text"
-                      name="brand"
-                      list="brand-list"
-                      className="admin-input"
-                      placeholder="e.g. Nike, Adidas, Puma"
-                      value={formData.brand}
-                      onChange={handleInputChange}
-                    />
-                    <datalist id="brand-list">
-                      {Array.from(
-                        new Set([...brandOptions, "Beanies", "Socks"])
-                      ).map((b) => (
-                        <option key={b} value={b} />
-                      ))}
-                    </datalist>
-                  </div>
-
-                  <div className="form-group">
-                    <label style={{ fontWeight: 600, fontSize: "0.85rem", marginBottom: "0.5rem", display: "block" }}>Category</label>
-                    <input
-                      type="text"
-                      name="category"
-                      list="category-list"
-                      className="admin-input"
-                      placeholder="e.g. Basketball, Running, Casual"
-                      value={formData.category}
-                      onChange={handleInputChange}
-                    />
-                    <datalist id="category-list">
-                      {categoryOptions.map((c) => (
-                        <option key={c} value={c} />
-                      ))}
-                    </datalist>
-                  </div>
+                <div className="form-group">
+                  <label style={{ fontWeight: 600, fontSize: "0.85rem", marginBottom: "0.5rem", display: "block" }}>Brand *</label>
+                  <input
+                    type="text"
+                    name="brand"
+                    list="brand-list"
+                    required
+                    className="admin-input"
+                    placeholder="e.g. Nike, Adidas, New Balance, Beanies, Socks"
+                    value={formData.brand}
+                    onChange={handleInputChange}
+                  />
+                  <datalist id="brand-list">
+                    {Array.from(
+                      new Set([...brandOptions, "Beanies", "Socks"])
+                    ).map((b) => (
+                      <option key={b} value={b} />
+                    ))}
+                  </datalist>
                 </div>
 
                 <div className="form-group">
@@ -270,7 +258,26 @@ function ProductModal({ product, isOpen, onClose, onSave, brandOptions = [], cat
             {/* TAB 2: Size & Stocks */}
             {activeTab === "stock" && (
               <div className="animate-fade-in">
-                <StockEditor sizeStocks={sizeStocks} onChange={setSizeStocks} />
+                {isNonSized ? (
+                  <div className="form-group" style={{ maxWidth: "320px" }}>
+                    <label style={{ fontWeight: 600, fontSize: "0.9rem", marginBottom: "0.5rem", display: "block" }}>
+                      General Stock Quantity
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      className="admin-input"
+                      placeholder="e.g. 20"
+                      value={generalStock}
+                      onChange={(e) => setGeneralStock(e.target.value)}
+                    />
+                    <p style={{ fontSize: "0.82rem", color: "var(--text-secondary)", marginTop: "0.5rem" }}>
+                      {formData.brand} products do not require EU shoe sizes. Enter total available stock units.
+                    </p>
+                  </div>
+                ) : (
+                  <StockEditor sizeStocks={sizeStocks} onChange={setSizeStocks} />
+                )}
               </div>
             )}
 
@@ -322,8 +329,8 @@ function ProductModal({ product, isOpen, onClose, onSave, brandOptions = [], cat
           {/* Footer Actions */}
           <div className="admin-modal-actions" style={{ padding: "1.25rem 1.5rem", borderTop: "1px solid var(--border-color)", background: "var(--bg-secondary)", display: "flex", justifyContent: "flex-end", gap: "0.75rem", margin: 0 }}>
             {activeTab !== "info" && (
-              <button 
-                type="button" 
+              <button
+                type="button"
                 className="admin-btn secondary"
                 onClick={() => {
                   if (activeTab === "stock") setActiveTab("info");
@@ -334,11 +341,11 @@ function ProductModal({ product, isOpen, onClose, onSave, brandOptions = [], cat
                 ⬅️ Back
               </button>
             )}
-            
+
             {activeTab !== "images" ? (
-              <button 
+              <button
                 key="next-btn"
-                type="button" 
+                type="button"
                 className="admin-btn primary"
                 onClick={() => {
                   if (activeTab === "info") setActiveTab("stock");
