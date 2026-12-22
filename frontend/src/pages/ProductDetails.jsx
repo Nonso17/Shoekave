@@ -16,12 +16,14 @@ function ProductDetails({ addToCart }) {
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [selectedSize, setSelectedSize] = useState(null);
+  const [quantity, setQuantity] = useState(1);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
 
   useEffect(() => {
     const fetchProduct = async () => {
       setLoading(true);
       setSelectedSize(null);
+      setQuantity(1);
       setActiveImageIndex(0);
 
       try {
@@ -83,8 +85,30 @@ function ProductDetails({ addToCart }) {
     ? product.sizes?.find((s) => s.size === selectedSize)
     : null;
   const generalStock = Number(product.stock || 0);
+  const maxStock = requiresSize
+    ? Number(selectedSizeObj?.stock || 0)
+    : generalStock;
+
+  const handleSelectSize = (sizeVal) => {
+    setSelectedSize(sizeVal);
+    setQuantity(1);
+  };
+
+  const handleDecreaseQty = () => {
+    setQuantity((prev) => Math.max(1, prev - 1));
+  };
+
+  const handleIncreaseQty = () => {
+    if (requiresSize && !selectedSize) {
+      toast.warn("Please select a size first");
+      return;
+    }
+    setQuantity((prev) => (maxStock > 0 ? Math.min(maxStock, prev + 1) : prev));
+  };
 
   const handleAddToCart = () => {
+    const qty = Math.max(1, Number(quantity || 1));
+
     if (requiresSize) {
       if (!selectedSize) {
         toast.warn("Please select a size");
@@ -94,18 +118,28 @@ function ProductDetails({ addToCart }) {
         toast.warn("Selected size is out of stock");
         return;
       }
+      if (selectedSizeObj && qty > selectedSizeObj.stock) {
+        toast.warn(`Only ${selectedSizeObj.stock} available for size ${selectedSize}`);
+        return;
+      }
       addToCart({
         ...product,
         selectedSize,
+        quantity: qty,
       });
     } else {
       if (generalStock <= 0) {
         toast.warn("This product is currently out of stock");
         return;
       }
+      if (qty > generalStock) {
+        toast.warn(`Only ${generalStock} available in stock`);
+        return;
+      }
       addToCart({
         ...product,
         selectedSize: null,
+        quantity: qty,
       });
     }
 
@@ -239,7 +273,7 @@ function ProductDetails({ addToCart }) {
                       className={
                         selectedSize === item.size ? "size active" : "size"
                       }
-                      onClick={() => setSelectedSize(item.size)}
+                      onClick={() => handleSelectSize(item.size)}
                     >
                       {item.size}
                     </button>
@@ -265,6 +299,41 @@ function ProductDetails({ addToCart }) {
               </div>
             )}
 
+            {product.available && (
+              <div className="details-size-section">
+                <div className="details-size-header">
+                  <h3>Quantity</h3>
+                  {maxStock > 0 && (!requiresSize || selectedSize) && (
+                    <span className="size-stock-hint muted">
+                      Max {maxStock}
+                    </span>
+                  )}
+                </div>
+                <div className="quantity-control" aria-label="Select quantity">
+                  <button
+                    type="button"
+                    onClick={handleDecreaseQty}
+                    disabled={quantity <= 1}
+                    aria-label="Decrease quantity"
+                  >
+                    −
+                  </button>
+                  <span>{quantity}</span>
+                  <button
+                    type="button"
+                    onClick={handleIncreaseQty}
+                    disabled={
+                      (requiresSize && !selectedSize) ||
+                      (maxStock > 0 && quantity >= maxStock)
+                    }
+                    aria-label="Increase quantity"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+            )}
+
             <button
               type="button"
               className="btn btn-accent details-add-btn"
@@ -274,8 +343,8 @@ function ProductDetails({ addToCart }) {
               {!product.available
                 ? "Out of Stock"
                 : requiresSize && selectedSize
-                ? `Add to Cart — Size ${selectedSize}`
-                : "Add to Cart"}
+                ? `Add ${quantity} to Cart — Size ${selectedSize}`
+                : `Add ${quantity} to Cart`}
             </button>
 
             {product.description && (

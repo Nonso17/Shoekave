@@ -105,6 +105,7 @@ function App() {
 
   const addToCart = (item) => {
     const itemSize = item.selectedSize ?? null;
+    const qtyToAdd = Math.max(1, Number(item.quantity || 1));
 
     setCart((prev) => {
 
@@ -122,7 +123,7 @@ function App() {
             (cartItem.selectedSize ?? null) === itemSize
             ? {
               ...cartItem,
-              quantity: cartItem.quantity + 1,
+              quantity: Number(cartItem.quantity || 1) + qtyToAdd,
             }
             : cartItem
         );
@@ -135,7 +136,7 @@ function App() {
         {
           ...item,
           selectedSize: itemSize,
-          quantity: 1,
+          quantity: qtyToAdd,
         },
       ];
 
