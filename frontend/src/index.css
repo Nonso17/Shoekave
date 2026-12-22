@@ -507,6 +507,105 @@ button {
   background-color: var(--accent-hover);
 }
 
+/* Minimalist Merry Christmas Banner */
+.merry-christmas-banner {
+  background: linear-gradient(90deg, #111827 0%, #14261d 50%, #1b1116 100%);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+  color: #f8fafc;
+  padding: 0.55rem 0;
+}
+
+.merry-banner-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.merry-banner-content {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.merry-tree-icon {
+  flex-shrink: 0;
+}
+
+.merry-banner-pill {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  background: rgba(153, 27, 27, 0.9);
+  border: 1px solid rgba(212, 175, 55, 0.5);
+  padding: 0.18rem 0.55rem;
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+}
+
+.merry-banner-text {
+  font-size: 0.84rem;
+  color: #e2e8f0;
+  line-height: 1.35;
+}
+
+.merry-banner-close {
+  background: none;
+  border: none;
+  color: #94a3b8;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0.15rem 0.35rem;
+  flex-shrink: 0;
+  transition: color 0.15s ease;
+}
+
+.merry-banner-close:hover {
+  color: var(--accent-color);
+}
+
+@media (max-width: 480px) {
+  .merry-christmas-banner {
+    padding: 0.45rem 0;
+  }
+  .merry-banner-text {
+    font-size: 0.76rem;
+  }
+}
+
+/* Minimalist Geometric Christmas Trees in Hero */
+.hero-trees-decor {
+  position: absolute;
+  bottom: -6px;
+  right: 2%;
+  width: clamp(200px, 28vw, 340px);
+  height: auto;
+  opacity: 0.55;
+  pointer-events: none;
+  z-index: 0;
+}
+
+@media (max-width: 900px) {
+  .hero-trees-decor {
+    right: -20px;
+    width: 190px;
+    opacity: 0.35;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero-trees-decor {
+    width: 150px;
+    right: -18px;
+    opacity: 0.25;
+  }
+}
+
 /* Hero Section */
 .hero {
   padding: 3.5rem 0;

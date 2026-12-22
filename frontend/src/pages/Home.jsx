@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { MEDIA_URL } from "../api/api";
 import { useNavigate } from "react-router-dom";
 import { ProductGridSkeleton } from "../components/LoadingStates";
@@ -21,6 +21,7 @@ function Home({
   totalPages,
 }) {
   const navigate = useNavigate();
+  const [showHolidayBanner, setShowHolidayBanner] = useState(true);
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const currentShoes = normalizedQuery
@@ -53,8 +54,97 @@ function Home({
 
   return (
     <div className="animate-fade-in">
+      {/* Minimalist Merry Christmas Banner */}
+      {showHolidayBanner && (
+        <div className="merry-christmas-banner" role="region" aria-label="Holiday greeting">
+          <div className="container merry-banner-inner">
+            <div className="merry-banner-content">
+              <svg
+                className="merry-tree-icon"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M12 2L13.2 4.5L12 4L10.8 4.5L12 2Z"
+                  fill="#D4AF37"
+                />
+                <path
+                  d="M12 5L6.5 13H10L5.5 19H18.5L14 13H17.5L12 5Z"
+                  stroke="#D4AF37"
+                  strokeWidth="1.6"
+                  strokeLinejoin="round"
+                  fill="rgba(22, 101, 52, 0.35)"
+                />
+                <path d="M12 19V22" stroke="#D4AF37" strokeWidth="1.8" strokeLinecap="round" />
+              </svg>
+              <span className="merry-banner-pill">Merry Christmas</span>
+              <span className="merry-banner-text">
+                Season&apos;s greetings from ShoeKave &mdash; unwrap your next favorite pair.
+              </span>
+            </div>
+            <button
+              type="button"
+              className="merry-banner-close"
+              onClick={() => setShowHolidayBanner(false)}
+              aria-label="Dismiss holiday banner"
+            >
+              &times;
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Hero Section */}
       <section className="hero hero-holiday">
+        {/* Minimalist Geometric Christmas Trees */}
+        <svg
+          className="hero-trees-decor"
+          viewBox="0 0 320 260"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          {/* Left Tree */}
+          <path
+            d="M72 95L34 175H58L26 235H118L86 175H110L72 95Z"
+            fill="rgba(22, 101, 52, 0.14)"
+            stroke="rgba(212, 175, 55, 0.25)"
+            strokeWidth="1.2"
+            strokeLinejoin="round"
+          />
+          <line x1="72" y1="235" x2="72" y2="255" stroke="rgba(212, 175, 55, 0.3)" strokeWidth="2" />
+
+          {/* Center Tall Tree */}
+          <path
+            d="M168 24L172 34L182 35L174 41L176 51L168 45L160 51L162 41L154 35L164 34L168 24Z"
+            fill="rgba(212, 175, 55, 0.6)"
+          />
+          <path
+            d="M168 56L118 148H146L104 228H232L190 148H218L168 56Z"
+            fill="rgba(22, 101, 52, 0.2)"
+            stroke="rgba(212, 175, 55, 0.42)"
+            strokeWidth="1.4"
+            strokeLinejoin="round"
+          />
+          <circle cx="152" cy="134" r="2.2" fill="rgba(212, 175, 55, 0.7)" />
+          <circle cx="184" cy="168" r="2.2" fill="rgba(185, 28, 28, 0.75)" />
+          <circle cx="144" cy="196" r="2.2" fill="rgba(212, 175, 55, 0.7)" />
+          <line x1="168" y1="228" x2="168" y2="255" stroke="rgba(212, 175, 55, 0.45)" strokeWidth="2.2" />
+
+          {/* Right Tree */}
+          <path
+            d="M258 112L224 182H245L216 235H300L271 182H292L258 112Z"
+            fill="rgba(22, 101, 52, 0.14)"
+            stroke="rgba(212, 175, 55, 0.25)"
+            strokeWidth="1.2"
+            strokeLinejoin="round"
+          />
+          <line x1="258" y1="235" x2="258" y2="255" stroke="rgba(212, 175, 55, 0.3)" strokeWidth="2" />
+        </svg>
+
         <div className="hero-snow" aria-hidden="true">
           <span className="snowflake">&#10052;</span>
           <span className="snowflake">&#10053;</span>
