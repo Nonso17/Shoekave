@@ -37,9 +37,6 @@ function Home({
       })
     : products;
 
-  const spotlightShoe =
-    products.find((p) => p.available && p.images?.[0]?.image) || products[0];
-
   const scrollToCollection = () => {
     document.getElementById("collection")?.scrollIntoView({
       behavior: "smooth",
@@ -80,85 +77,6 @@ function Home({
 
       {/* Hero Section */}
       <section className="hero hero-holiday">
-        {/* Rich Festive Christmas Trees + Ornaments + Gifts Scene */}
-        <svg
-          className="hero-trees-decor"
-          viewBox="0 0 360 280"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          aria-hidden="true"
-        >
-          {/* Left Pine Tree */}
-          <path
-            d="M74 102L36 176H60L28 242H120L88 176H112L74 102Z"
-            fill="#14532d"
-            stroke="#22c55e"
-            strokeOpacity="0.45"
-            strokeWidth="1.5"
-            strokeLinejoin="round"
-          />
-          <rect x="67" y="242" width="14" height="24" rx="2" fill="#78350f" />
-          <circle cx="66" cy="158" r="4" fill="#ef4444" />
-          <circle cx="84" cy="192" r="4" fill="#facc15" />
-          <circle cx="56" cy="216" r="4" fill="#38bdf8" />
-
-          {/* Center Grand Christmas Tree */}
-          <path
-            d="M180 12L186 28L203 29L190 39L194 55L180 46L166 55L170 39L157 29L174 28L180 12Z"
-            fill="#facc15"
-          />
-          <path
-            d="M180 54L124 142H154L108 232H252L206 142H236L180 54Z"
-            fill="#166534"
-            stroke="#D4AF37"
-            strokeWidth="2"
-            strokeLinejoin="round"
-          />
-          {/* Gold Garland */}
-          <path
-            d="M148 122C168 134 192 134 212 122"
-            stroke="#facc15"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-          />
-          <path
-            d="M130 176C162 192 198 192 230 176"
-            stroke="#facc15"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-          />
-          {/* Glowing Ornaments */}
-          <circle cx="164" cy="108" r="5" fill="#ef4444" />
-          <circle cx="195" cy="144" r="5.5" fill="#facc15" />
-          <circle cx="150" cy="166" r="5" fill="#38bdf8" />
-          <circle cx="182" cy="198" r="5.5" fill="#ef4444" />
-          <circle cx="218" cy="210" r="5" fill="#facc15" />
-          <circle cx="136" cy="214" r="5" fill="#f472b6" />
-          <rect x="170" y="232" width="20" height="32" rx="3" fill="#78350f" />
-
-          {/* Wrapped Gift Boxes Under Tree */}
-          <rect x="122" y="238" width="32" height="26" rx="3" fill="#dc2626" stroke="#facc15" strokeWidth="1.5" />
-          <line x1="138" y1="238" x2="138" y2="264" stroke="#facc15" strokeWidth="3" />
-          <line x1="122" y1="251" x2="154" y2="251" stroke="#facc15" strokeWidth="3" />
-
-          <rect x="206" y="242" width="28" height="22" rx="3" fill="#2563eb" stroke="#facc15" strokeWidth="1.5" />
-          <line x1="220" y1="242" x2="220" y2="264" stroke="#facc15" strokeWidth="2.5" />
-
-          {/* Right Pine Tree */}
-          <path
-            d="M290 112L254 182H276L246 242H334L304 182H326L290 112Z"
-            fill="#14532d"
-            stroke="#22c55e"
-            strokeOpacity="0.45"
-            strokeWidth="1.5"
-            strokeLinejoin="round"
-          />
-          <rect x="283" y="242" width="14" height="24" rx="2" fill="#78350f" />
-          <circle cx="282" cy="166" r="4" fill="#facc15" />
-          <circle cx="302" cy="204" r="4" fill="#ef4444" />
-          <circle cx="272" cy="222" r="4" fill="#facc15" />
-        </svg>
-
         <div className="hero-snow" aria-hidden="true">
           <span className="snowflake">&#10052;</span>
           <span className="snowflake">&#10053;</span>
@@ -209,36 +127,84 @@ function Home({
             </div>
           </div>
 
-          {spotlightShoe && (
-            <div
-              className="hero-showcase"
-              onClick={() => navigate(`/product/${spotlightShoe.id}`)}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) =>
-                e.key === "Enter" && navigate(`/product/${spotlightShoe.id}`)
-              }
+          <div className="hero-trees-visual" aria-hidden="true">
+            <svg
+              className="hero-trees-decor"
+              viewBox="0 0 360 280"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
             >
-              <div className="hero-showcase-media">
-                <span className="hero-holiday-tag">🎁 Holiday Pick</span>
-                <img
-                  src={getImageUrl(spotlightShoe.images?.[0]?.image)}
-                  alt={spotlightShoe.name}
-                />
-              </div>
-              <div className="hero-showcase-caption">
-                <div>
-                  <span className="hero-showcase-brand">
-                    {spotlightShoe.brand}
-                  </span>
-                  <p className="hero-showcase-name">{spotlightShoe.name}</p>
-                </div>
-                <span className="hero-showcase-price">
-                  ₦ {Number(spotlightShoe.price).toLocaleString()}
-                </span>
-              </div>
-            </div>
-          )}
+              {/* Left Pine Tree */}
+              <path
+                d="M74 102L36 176H60L28 242H120L88 176H112L74 102Z"
+                fill="#14532d"
+                stroke="#22c55e"
+                strokeOpacity="0.45"
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+              />
+              <rect x="67" y="242" width="14" height="24" rx="2" fill="#78350f" />
+              <circle cx="66" cy="158" r="4" fill="#ef4444" />
+              <circle cx="84" cy="192" r="4" fill="#facc15" />
+              <circle cx="56" cy="216" r="4" fill="#38bdf8" />
+
+              {/* Center Grand Christmas Tree */}
+              <path
+                d="M180 12L186 28L203 29L190 39L194 55L180 46L166 55L170 39L157 29L174 28L180 12Z"
+                fill="#facc15"
+              />
+              <path
+                d="M180 54L124 142H154L108 232H252L206 142H236L180 54Z"
+                fill="#166534"
+                stroke="#D4AF37"
+                strokeWidth="2"
+                strokeLinejoin="round"
+              />
+              {/* Gold Garland */}
+              <path
+                d="M148 122C168 134 192 134 212 122"
+                stroke="#facc15"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+              />
+              <path
+                d="M130 176C162 192 198 192 230 176"
+                stroke="#facc15"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+              />
+              {/* Glowing Ornaments */}
+              <circle cx="164" cy="108" r="5" fill="#ef4444" />
+              <circle cx="195" cy="144" r="5.5" fill="#facc15" />
+              <circle cx="150" cy="166" r="5" fill="#38bdf8" />
+              <circle cx="182" cy="198" r="5.5" fill="#ef4444" />
+              <circle cx="218" cy="210" r="5" fill="#facc15" />
+              <circle cx="136" cy="214" r="5" fill="#f472b6" />
+              <rect x="170" y="232" width="20" height="32" rx="3" fill="#78350f" />
+
+              {/* Wrapped Gift Boxes Under Tree */}
+              <rect x="122" y="238" width="32" height="26" rx="3" fill="#dc2626" stroke="#facc15" strokeWidth="1.5" />
+              <line x1="138" y1="238" x2="138" y2="264" stroke="#facc15" strokeWidth="3" />
+              <line x1="122" y1="251" x2="154" y2="251" stroke="#facc15" strokeWidth="3" />
+
+              <rect x="206" y="242" width="28" height="22" rx="3" fill="#2563eb" stroke="#facc15" strokeWidth="1.5" />
+              <line x1="220" y1="242" x2="220" y2="264" stroke="#facc15" strokeWidth="2.5" />
+
+              {/* Right Pine Tree */}
+              <path
+                d="M290 112L254 182H276L246 242H334L304 182H326L290 112Z"
+                fill="#14532d"
+                stroke="#22c55e"
+                strokeOpacity="0.45"
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+              />
+              <rect x="283" y="242" width="14" height="24" rx="2" fill="#78350f" />
+              <circle cx="282" cy="166" r="4" fill="#facc15" />
+              <circle cx="302" cy="204" r="4" fill="#ef4444" />
+              <circle cx="272" cy="222" r="4" fill="#facc15" />
+            </svg>
+          </div>
         </div>
       </section>
 

@@ -652,31 +652,29 @@ button {
 }
 
 /* Festive Christmas Trees Scene in Hero */
+.hero-trees-visual {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+}
+
 .hero-trees-decor {
-  position: absolute;
-  bottom: -4px;
-  right: 1.5%;
-  width: clamp(220px, 31vw, 370px);
+  width: 100%;
+  max-width: 360px;
   height: auto;
-  opacity: 0.85;
   pointer-events: none;
-  z-index: 0;
-  filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.45));
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.45));
 }
 
 @media (max-width: 900px) {
   .hero-trees-decor {
-    right: -18px;
-    width: 210px;
-    opacity: 0.55;
+    max-width: 280px;
   }
 }
 
 @media (max-width: 640px) {
   .hero-trees-decor {
-    width: 170px;
-    right: -16px;
-    opacity: 0.42;
+    max-width: 220px;
   }
 }
 
