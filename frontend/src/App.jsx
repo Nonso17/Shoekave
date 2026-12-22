@@ -52,6 +52,7 @@ function App() {
 }, [cart]);
 
   const [filterBrand, setFilterBrand] = useState("All");
+  const [filterCategory, setFilterCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
 
 useEffect(() => {
@@ -87,6 +88,14 @@ useEffect(() => {
 
 
   const [brands, setBrands] = useState(["All"]);
+
+  const categories = useMemo(() => {
+    const base = ["Sneakers", "Boots", "Beanies", "Socks"];
+    const fromProducts = products
+      .map((p) => p.category)
+      .filter((c) => typeof c === "string" && c.trim().length > 0);
+    return ["All", ...Array.from(new Set([...base, ...fromProducts]))];
+  }, [products]);
 
   useEffect(() => {
     const fetchBrands = async () => {
@@ -214,6 +223,9 @@ const clearCart = () => {
       brands={brands}
       filterBrand={filterBrand}
       setFilterBrand={setFilterBrand}
+      categories={categories}
+      filterCategory={filterCategory}
+      setFilterCategory={setFilterCategory}
       searchQuery={searchQuery}
       setSearchQuery={setSearchQuery}
       handleLogout={logout}
@@ -244,6 +256,9 @@ const clearCart = () => {
   brands={brands}
   filterBrand={filterBrand}
   setFilterBrand={setFilterBrand}
+  categories={categories}
+  filterCategory={filterCategory}
+  setFilterCategory={setFilterCategory}
   searchQuery={searchQuery}
   setSearchQuery={setSearchQuery}
   currentPage={currentPage}

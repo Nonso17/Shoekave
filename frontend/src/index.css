@@ -971,21 +971,28 @@ button {
   font-weight: 500;
 }
 
-.brand-filter-bar {
+.filter-group {
   display: flex;
-  gap: 0.5rem;
-  overflow-x: auto;
-  padding-bottom: 0.25rem;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
+  flex-direction: column;
+  gap: 0.45rem;
 }
 
-.brand-filter-bar::-webkit-scrollbar {
-  display: none;
+.filter-group-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+}
+
+.category-filter-bar,
+.brand-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
 .brand-filter-pill {
-  flex-shrink: 0;
   padding: 0.45rem 1rem;
   border-radius: var(--radius-full);
   border: 1px solid var(--border-color);
@@ -996,6 +1003,32 @@ button {
   cursor: pointer;
   transition: all 0.2s ease;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .category-filter-bar,
+  .brand-filter-bar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.45rem;
+    overflow-x: visible;
+  }
+
+  .brand-filter-pill {
+    width: 100%;
+    padding: 0.5rem 0.4rem;
+    font-size: 0.78rem;
+  }
+}
+
+@media (max-width: 340px) {
+  .category-filter-bar,
+  .brand-filter-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .brand-filter-pill:hover {
@@ -2059,20 +2092,24 @@ button {
 }
 
 .mobile-brand-pills {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.45rem;
 }
 
 .mobile-brand-pill {
-  padding: 0.4rem 0.8rem;
+  padding: 0.45rem 0.6rem;
   border-radius: var(--radius-full);
   border: 1px solid var(--border-color);
   background: var(--bg-secondary);
   color: var(--text-primary);
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 500;
   cursor: pointer;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .mobile-brand-pill.active {

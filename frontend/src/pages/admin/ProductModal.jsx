@@ -243,7 +243,9 @@ function ProductModal({ product, isOpen, onClose, onSave, brandOptions = [], cat
                       onChange={handleInputChange}
                     />
                     <datalist id="category-list">
-                      {categoryOptions.map((c) => (
+                      {Array.from(
+                        new Set([...categoryOptions, "Sneakers", "Boots", "Beanies", "Socks"])
+                      ).map((c) => (
                         <option key={c} value={c} />
                       ))}
                     </datalist>

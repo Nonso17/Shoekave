@@ -57,6 +57,10 @@ class ProductListView(ListAPIView):
         if brand and brand.lower() != "all":
             queryset = queryset.filter(brand__name__iexact=brand)
 
+        category = self.request.query_params.get("category")
+        if category and category.lower() != "all":
+            queryset = queryset.filter(category__name__iexact=category)
+
         return queryset
 
 

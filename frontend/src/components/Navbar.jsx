@@ -8,6 +8,9 @@ function Navbar({
   brands = ["All"],
   filterBrand,
   setFilterBrand,
+  categories = ["All", "Sneakers", "Boots", "Beanies", "Socks"],
+  filterCategory = "All",
+  setFilterCategory,
   searchQuery = "",
   setSearchQuery,
   handleLogout,
@@ -76,8 +79,22 @@ function Navbar({
     }, 100);
   };
 
+  const handleCategorySelect = (category) => {
+    if (setFilterCategory) setFilterCategory(category);
+    navigate("/");
+    setIsDropdownOpen(false);
+    setIsMobileMenuOpen(false);
+
+    setTimeout(() => {
+      document.getElementById("collection")?.scrollIntoView({
+        behavior: "smooth",
+      });
+    }, 100);
+  };
+
   const handleHomeClick = () => {
     setFilterBrand("All");
+    if (setFilterCategory) setFilterCategory("All");
     if (setSearchQuery) setSearchQuery("");
     navigate("/");
     setIsDropdownOpen(false);
@@ -489,6 +506,24 @@ function Navbar({
               Admin Dashboard
             </button>
           )}
+        </div>
+
+        <div className="mobile-categories">
+          <h3>Categories</h3>
+          <div className="mobile-brand-pills">
+            {categories.map((category) => (
+              <button
+                type="button"
+                key={category}
+                className={`mobile-brand-pill ${
+                  filterCategory === category ? "active" : ""
+                }`}
+                onClick={() => handleCategorySelect(category)}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="mobile-categories">
