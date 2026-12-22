@@ -14,9 +14,6 @@ function Home({
   brands = ["All"],
   filterBrand = "All",
   setFilterBrand,
-  categories = ["All", "Sneakers", "Boots", "Beanies", "Socks"],
-  filterCategory = "All",
-  setFilterCategory,
   searchQuery = "",
   setSearchQuery,
   currentPage,
@@ -27,23 +24,18 @@ function Home({
   const [showHolidayBanner, setShowHolidayBanner] = useState(true);
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
-  const currentShoes = products.filter((shoe) => {
-    const matchesCategory =
-      filterCategory === "All" ||
-      (shoe.category || "").toLowerCase() === filterCategory.toLowerCase();
-
-    if (!matchesCategory) return false;
-    if (!normalizedQuery) return true;
-
-    const name = (shoe.name || "").toLowerCase();
-    const brand = (shoe.brand || "").toLowerCase();
-    const category = (shoe.category || "").toLowerCase();
-    return (
-      name.includes(normalizedQuery) ||
-      brand.includes(normalizedQuery) ||
-      category.includes(normalizedQuery)
-    );
-  });
+  const currentShoes = normalizedQuery
+    ? products.filter((shoe) => {
+        const name = (shoe.name || "").toLowerCase();
+        const brand = (shoe.brand || "").toLowerCase();
+        const category = (shoe.category || "").toLowerCase();
+        return (
+          name.includes(normalizedQuery) ||
+          brand.includes(normalizedQuery) ||
+          category.includes(normalizedQuery)
+        );
+      })
+    : products;
 
   const scrollToCollection = () => {
     document.getElementById("collection")?.scrollIntoView({
@@ -53,10 +45,6 @@ function Home({
 
   const sectionHeading = normalizedQuery
     ? `Results for "${searchQuery.trim()}"`
-    : filterCategory !== "All" && filterBrand !== "All"
-    ? `${filterBrand} ${filterCategory}`
-    : filterCategory !== "All"
-    ? filterCategory
     : filterBrand !== "All"
     ? `${filterBrand} Collection`
     : "New Arrivals";
@@ -229,60 +217,31 @@ function Home({
               {!loading && (
                 <span className="collection-count">
                   {currentShoes.length}{" "}
-                  {currentShoes.length === 1 ? "item" : "items"}
+                  {currentShoes.length === 1 ? "pair" : "pairs"}
                 </span>
               )}
             </div>
 
-            {categories.length > 1 && setFilterCategory && (
-              <div className="filter-group">
-                <span className="filter-group-label">Categories</span>
-                <div
-                  className="category-filter-bar"
-                  role="tablist"
-                  aria-label="Filter by category"
-                >
-                  {categories.map((category) => (
-                    <button
-                      type="button"
-                      key={category}
-                      role="tab"
-                      aria-selected={filterCategory === category}
-                      className={`brand-filter-pill ${
-                        filterCategory === category ? "active" : ""
-                      }`}
-                      onClick={() => setFilterCategory(category)}
-                    >
-                      {category}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
             {brands.length > 1 && setFilterBrand && (
-              <div className="filter-group">
-                <span className="filter-group-label">Brands</span>
-                <div
-                  className="brand-filter-bar"
-                  role="tablist"
-                  aria-label="Filter by brand"
-                >
-                  {brands.map((brand) => (
-                    <button
-                      type="button"
-                      key={brand}
-                      role="tab"
-                      aria-selected={filterBrand === brand}
-                      className={`brand-filter-pill ${
-                        filterBrand === brand ? "active" : ""
-                      }`}
-                      onClick={() => setFilterBrand(brand)}
-                    >
-                      {brand}
-                    </button>
-                  ))}
-                </div>
+              <div
+                className="brand-filter-bar"
+                role="tablist"
+                aria-label="Filter by brand"
+              >
+                {brands.map((brand) => (
+                  <button
+                    type="button"
+                    key={brand}
+                    role="tab"
+                    aria-selected={filterBrand === brand}
+                    className={`brand-filter-pill ${
+                      filterBrand === brand ? "active" : ""
+                    }`}
+                    onClick={() => setFilterBrand(brand)}
+                  >
+                    {brand}
+                  </button>
+                ))}
               </div>
             )}
           </div>
@@ -291,13 +250,12 @@ function Home({
             <ProductGridSkeleton count={8} />
           ) : currentShoes.length === 0 ? (
             <div className="empty-collection">
-              <p>No items matched your current filter.</p>
+              <p>No sneakers matched your current filter.</p>
               <button
                 type="button"
                 className="btn btn-outline"
                 onClick={() => {
                   if (setFilterBrand) setFilterBrand("All");
-                  if (setFilterCategory) setFilterCategory("All");
                   if (setSearchQuery) setSearchQuery("");
                 }}
               >

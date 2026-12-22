@@ -971,21 +971,6 @@ button {
   font-weight: 500;
 }
 
-.filter-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-}
-
-.filter-group-label {
-  font-size: 0.72rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--text-secondary);
-}
-
-.category-filter-bar,
 .brand-filter-bar {
   display: flex;
   flex-wrap: wrap;
@@ -1009,7 +994,6 @@ button {
 }
 
 @media (max-width: 640px) {
-  .category-filter-bar,
   .brand-filter-bar {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1025,7 +1009,6 @@ button {
 }
 
 @media (max-width: 340px) {
-  .category-filter-bar,
   .brand-filter-bar {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
