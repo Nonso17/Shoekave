@@ -111,7 +111,13 @@ function Navbar({
   };
 
   return (
-    <header className="navbar">
+    <header className="navbar navbar-christmas">
+      {/* Twinkling Christmas Lights Strip */}
+      <div className="christmas-lights" aria-hidden="true">
+        {Array.from({ length: 18 }).map((_, i) => (
+          <span key={i} className={`light-bulb bulb-${i % 4}`} />
+        ))}
+      </div>
       <div className="container navbar-inner">
         <div
           className="navbar-logo"
@@ -120,12 +126,26 @@ function Navbar({
           tabIndex={0}
           onKeyDown={(e) => e.key === "Enter" && handleHomeClick()}
         >
-          <ShoeLogo size={28} />
+          <span className="logo-santa-wrap">
+            <svg
+              className="santa-hat-svg"
+              width="20"
+              height="16"
+              viewBox="0 0 28 22"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M4 17C5 9 11 3 19 3C22 3 24.5 5 25 8C23 7.5 21 8.5 20.5 10.5C19 11 16.5 14 16 17H4Z"
+                fill="#dc2626"
+              />
+              <circle cx="25.5" cy="9" r="2.6" fill="#ffffff" />
+              <rect x="2.5" y="16" width="15" height="4.2" rx="2.1" fill="#ffffff" />
+            </svg>
+            <ShoeLogo size={28} />
+          </span>
           <span>
             Shoe<span>Kave</span>
-          </span>
-          <span className="holiday-sparkle" aria-hidden="true" title="Holiday Edition">
-            &#10052;
           </span>
         </div>
 

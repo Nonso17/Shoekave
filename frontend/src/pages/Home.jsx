@@ -54,36 +54,17 @@ function Home({
 
   return (
     <div className="animate-fade-in">
-      {/* Minimalist Merry Christmas Banner */}
+      {/* Festive Merry Christmas Banner */}
       {showHolidayBanner && (
         <div className="merry-christmas-banner" role="region" aria-label="Holiday greeting">
           <div className="container merry-banner-inner">
             <div className="merry-banner-content">
-              <svg
-                className="merry-tree-icon"
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M12 2L13.2 4.5L12 4L10.8 4.5L12 2Z"
-                  fill="#D4AF37"
-                />
-                <path
-                  d="M12 5L6.5 13H10L5.5 19H18.5L14 13H17.5L12 5Z"
-                  stroke="#D4AF37"
-                  strokeWidth="1.6"
-                  strokeLinejoin="round"
-                  fill="rgba(22, 101, 52, 0.35)"
-                />
-                <path d="M12 19V22" stroke="#D4AF37" strokeWidth="1.8" strokeLinecap="round" />
-              </svg>
-              <span className="merry-banner-pill">Merry Christmas</span>
+              <span className="merry-banner-emoji" aria-hidden="true">🎄</span>
+              <span className="merry-banner-pill">Merry Christmas!</span>
               <span className="merry-banner-text">
-                Season&apos;s greetings from ShoeKave &mdash; unwrap your next favorite pair.
+                Season&apos;s greetings from ShoeKave &mdash; step into the holidays with fresh kicks &amp; festive style!
               </span>
+              <span className="merry-banner-emoji" aria-hidden="true">🎁</span>
             </div>
             <button
               type="button"
@@ -99,53 +80,92 @@ function Home({
 
       {/* Hero Section */}
       <section className="hero hero-holiday">
-        {/* Minimalist Geometric Christmas Trees */}
+        {/* Rich Festive Christmas Trees + Ornaments + Gifts Scene */}
         <svg
           className="hero-trees-decor"
-          viewBox="0 0 320 260"
+          viewBox="0 0 360 280"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
           aria-hidden="true"
         >
-          {/* Left Tree */}
+          {/* Left Pine Tree */}
           <path
-            d="M72 95L34 175H58L26 235H118L86 175H110L72 95Z"
-            fill="rgba(22, 101, 52, 0.14)"
-            stroke="rgba(212, 175, 55, 0.25)"
-            strokeWidth="1.2"
+            d="M74 102L36 176H60L28 242H120L88 176H112L74 102Z"
+            fill="#14532d"
+            stroke="#22c55e"
+            strokeOpacity="0.45"
+            strokeWidth="1.5"
             strokeLinejoin="round"
           />
-          <line x1="72" y1="235" x2="72" y2="255" stroke="rgba(212, 175, 55, 0.3)" strokeWidth="2" />
+          <rect x="67" y="242" width="14" height="24" rx="2" fill="#78350f" />
+          <circle cx="66" cy="158" r="4" fill="#ef4444" />
+          <circle cx="84" cy="192" r="4" fill="#facc15" />
+          <circle cx="56" cy="216" r="4" fill="#38bdf8" />
 
-          {/* Center Tall Tree */}
+          {/* Center Grand Christmas Tree */}
           <path
-            d="M168 24L172 34L182 35L174 41L176 51L168 45L160 51L162 41L154 35L164 34L168 24Z"
-            fill="rgba(212, 175, 55, 0.6)"
+            d="M180 12L186 28L203 29L190 39L194 55L180 46L166 55L170 39L157 29L174 28L180 12Z"
+            fill="#facc15"
           />
           <path
-            d="M168 56L118 148H146L104 228H232L190 148H218L168 56Z"
-            fill="rgba(22, 101, 52, 0.2)"
-            stroke="rgba(212, 175, 55, 0.42)"
-            strokeWidth="1.4"
+            d="M180 54L124 142H154L108 232H252L206 142H236L180 54Z"
+            fill="#166534"
+            stroke="#D4AF37"
+            strokeWidth="2"
             strokeLinejoin="round"
           />
-          <circle cx="152" cy="134" r="2.2" fill="rgba(212, 175, 55, 0.7)" />
-          <circle cx="184" cy="168" r="2.2" fill="rgba(185, 28, 28, 0.75)" />
-          <circle cx="144" cy="196" r="2.2" fill="rgba(212, 175, 55, 0.7)" />
-          <line x1="168" y1="228" x2="168" y2="255" stroke="rgba(212, 175, 55, 0.45)" strokeWidth="2.2" />
+          {/* Gold Garland */}
+          <path
+            d="M148 122C168 134 192 134 212 122"
+            stroke="#facc15"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          />
+          <path
+            d="M130 176C162 192 198 192 230 176"
+            stroke="#facc15"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+          />
+          {/* Glowing Ornaments */}
+          <circle cx="164" cy="108" r="5" fill="#ef4444" />
+          <circle cx="195" cy="144" r="5.5" fill="#facc15" />
+          <circle cx="150" cy="166" r="5" fill="#38bdf8" />
+          <circle cx="182" cy="198" r="5.5" fill="#ef4444" />
+          <circle cx="218" cy="210" r="5" fill="#facc15" />
+          <circle cx="136" cy="214" r="5" fill="#f472b6" />
+          <rect x="170" y="232" width="20" height="32" rx="3" fill="#78350f" />
 
-          {/* Right Tree */}
+          {/* Wrapped Gift Boxes Under Tree */}
+          <rect x="122" y="238" width="32" height="26" rx="3" fill="#dc2626" stroke="#facc15" strokeWidth="1.5" />
+          <line x1="138" y1="238" x2="138" y2="264" stroke="#facc15" strokeWidth="3" />
+          <line x1="122" y1="251" x2="154" y2="251" stroke="#facc15" strokeWidth="3" />
+
+          <rect x="206" y="242" width="28" height="22" rx="3" fill="#2563eb" stroke="#facc15" strokeWidth="1.5" />
+          <line x1="220" y1="242" x2="220" y2="264" stroke="#facc15" strokeWidth="2.5" />
+
+          {/* Right Pine Tree */}
           <path
-            d="M258 112L224 182H245L216 235H300L271 182H292L258 112Z"
-            fill="rgba(22, 101, 52, 0.14)"
-            stroke="rgba(212, 175, 55, 0.25)"
-            strokeWidth="1.2"
+            d="M290 112L254 182H276L246 242H334L304 182H326L290 112Z"
+            fill="#14532d"
+            stroke="#22c55e"
+            strokeOpacity="0.45"
+            strokeWidth="1.5"
             strokeLinejoin="round"
           />
-          <line x1="258" y1="235" x2="258" y2="255" stroke="rgba(212, 175, 55, 0.3)" strokeWidth="2" />
+          <rect x="283" y="242" width="14" height="24" rx="2" fill="#78350f" />
+          <circle cx="282" cy="166" r="4" fill="#facc15" />
+          <circle cx="302" cy="204" r="4" fill="#ef4444" />
+          <circle cx="272" cy="222" r="4" fill="#facc15" />
         </svg>
 
         <div className="hero-snow" aria-hidden="true">
+          <span className="snowflake">&#10052;</span>
+          <span className="snowflake">&#10053;</span>
+          <span className="snowflake">&#10052;</span>
+          <span className="snowflake">&#10053;</span>
+          <span className="snowflake">&#10052;</span>
+          <span className="snowflake">&#10053;</span>
           <span className="snowflake">&#10052;</span>
           <span className="snowflake">&#10053;</span>
           <span className="snowflake">&#10052;</span>
@@ -158,12 +178,13 @@ function Home({
         <div className="container hero-grid">
           <div className="hero-content">
             <span className="hero-eyebrow">
-              <span aria-hidden="true">&#10052;</span> Holiday Season &bull; Curated Footwear
+              <span aria-hidden="true">🎄</span> Merry Christmas &bull; Holiday Drop
             </span>
             <h1>Walk with Confidence</h1>
             <p>
-              Step into the festive season with authentic sneakers and timeless
-              silhouettes crafted for comfort and standout style.
+              Celebrate the season in style. Discover authentic sneakers and
+              timeless silhouettes crafted for holiday gifting and standout
+              everyday wear.
             </p>
             <div className="hero-cta-group">
               <button
@@ -199,7 +220,7 @@ function Home({
               }
             >
               <div className="hero-showcase-media">
-                <span className="hero-holiday-tag">Holiday Pick</span>
+                <span className="hero-holiday-tag">🎁 Holiday Pick</span>
                 <img
                   src={getImageUrl(spotlightShoe.images?.[0]?.image)}
                   alt={spotlightShoe.name}
