@@ -23,15 +23,53 @@ function Footer() {
 
   return (
     <>
-      <footer className="footer">
-        <div className="container">
+      <footer className="footer footer-christmas">
+        {/* Twinkling Christmas Lights Strip */}
+        <div className="christmas-lights" aria-hidden="true">
+          {Array.from({ length: 18 }).map((_, i) => (
+            <span key={i} className={`light-bulb bulb-${i % 4}`} />
+          ))}
+        </div>
+
+        {/* Falling Snow Overlay on Footer */}
+        <div className="footer-snow" aria-hidden="true">
+          {Array.from({ length: 16 }).map((_, i) => (
+            <span key={i} className="snowflake footer-snowflake">
+              {i % 2 === 0 ? "\u2744" : "\u2745"}
+            </span>
+          ))}
+        </div>
+
+        <div className="container footer-inner-content">
           <div className="footer-content">
             <div className="footer-brand">
               <h3 style={{ cursor: "pointer", display: "flex", alignItems: "center", gap: "0.6rem" }} onClick={() => { navigate('/'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
-                <ShoeLogo size={28} />
+                <span className="logo-santa-wrap">
+                  <svg
+                    className="santa-hat-svg"
+                    width="18"
+                    height="14"
+                    viewBox="0 0 28 22"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M4 17C5 9 11 3 19 3C22 3 24.5 5 25 8C23 7.5 21 8.5 20.5 10.5C19 11 16.5 14 16 17H4Z"
+                      fill="#dc2626"
+                    />
+                    <circle cx="25.5" cy="9" r="2.6" fill="#ffffff" />
+                    <rect x="2.5" y="16" width="15" height="4.2" rx="2.1" fill="#ffffff" />
+                  </svg>
+                  <ShoeLogo size={28} />
+                </span>
                 <span>Shoe<span>Kave</span></span>
               </h3>
               <p>Elevate your everyday style with our premium collection of footwear. Designed for comfort, built for greatness.</p>
+              <div className="footer-holiday-badge">
+                <span aria-hidden="true">🎄</span>
+                <span>Merry Christmas &amp; Happy New Year!</span>
+                <span aria-hidden="true">🎁</span>
+              </div>
             </div>
 
             <div className="footer-links">
@@ -57,7 +95,9 @@ function Footer() {
           </div>
 
           <div className="footer-bottom">
-            &copy; 2026 ShoeKave. All rights reserved. Happy Holidays!
+            <span aria-hidden="true">&#10052; </span>
+            &copy; 2026 ShoeKave. All rights reserved. Wishing you a joyful holiday season!
+            <span aria-hidden="true"> &#10052;</span>
           </div>
         </div>
       </footer>

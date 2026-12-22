@@ -118,6 +118,16 @@ function Navbar({
           <span key={i} className={`light-bulb bulb-${i % 4}`} />
         ))}
       </div>
+
+      {/* Falling Snow Overlay on Header */}
+      <div className="header-snow" aria-hidden="true">
+        {Array.from({ length: 14 }).map((_, i) => (
+          <span key={i} className="snowflake header-snowflake">
+            {i % 2 === 0 ? "\u2744" : "\u2745"}
+          </span>
+        ))}
+      </div>
+
       <div className="container navbar-inner">
         <div
           className="navbar-logo"
