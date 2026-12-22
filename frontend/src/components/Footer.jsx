@@ -57,7 +57,7 @@ function Footer() {
           </div>
 
           <div className="footer-bottom">
-            &copy; 2025 ShoeKave. All rights reserved.
+            &copy; 2026 ShoeKave. All rights reserved. Happy Holidays!
           </div>
         </div>
       </footer>

@@ -54,14 +54,26 @@ function Home({
   return (
     <div className="animate-fade-in">
       {/* Hero Section */}
-      <section className="hero">
+      <section className="hero hero-holiday">
+        <div className="hero-snow" aria-hidden="true">
+          <span className="snowflake">&#10052;</span>
+          <span className="snowflake">&#10053;</span>
+          <span className="snowflake">&#10052;</span>
+          <span className="snowflake">&#10053;</span>
+          <span className="snowflake">&#10052;</span>
+          <span className="snowflake">&#10053;</span>
+          <span className="snowflake">&#10052;</span>
+          <span className="snowflake">&#10053;</span>
+        </div>
         <div className="container hero-grid">
           <div className="hero-content">
-            <span className="hero-eyebrow">Curated Footwear</span>
+            <span className="hero-eyebrow">
+              <span aria-hidden="true">&#10052;</span> Holiday Season &bull; Curated Footwear
+            </span>
             <h1>Walk with Confidence</h1>
             <p>
-              Discover authentic sneakers and timeless silhouettes crafted for
-              everyday comfort and standout style.
+              Step into the festive season with authentic sneakers and timeless
+              silhouettes crafted for comfort and standout style.
             </p>
             <div className="hero-cta-group">
               <button
@@ -97,6 +109,7 @@ function Home({
               }
             >
               <div className="hero-showcase-media">
+                <span className="hero-holiday-tag">Holiday Pick</span>
                 <img
                   src={getImageUrl(spotlightShoe.images?.[0]?.image)}
                   alt={spotlightShoe.name}

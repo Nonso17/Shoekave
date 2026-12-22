@@ -124,6 +124,9 @@ function Navbar({
           <span>
             Shoe<span>Kave</span>
           </span>
+          <span className="holiday-sparkle" aria-hidden="true" title="Holiday Edition">
+            &#10052;
+          </span>
         </div>
 
         {/* Desktop Categories */}
